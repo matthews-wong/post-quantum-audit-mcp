@@ -110,9 +110,13 @@ test('CLI and MCP transport work from a separate working directory', async t => 
   t.after(() => client.close());
   await client.connect(transport);
   assert.deepEqual((await client.listTools()).tools.map(tool => tool.name),
-    ['pqc_search', 'pqc_read_guide', 'pqc_scan', 'pqc_audit', 'pqc_assess', 'pqc_cloudflare_traffic']);
+    ['pqc_search', 'pqc_read_guide', 'pqc_scan', 'pqc_audit', 'pqc_assess', 'pqc_cloudflare_traffic', 'pqc_sources', 'pqc_read_document', 'pqc_review_cbom']);
   assert.equal((await client.listResources()).resources.length, 5);
   assert.match((await client.readResource({ uri: 'pqc://knowledge/cloudflare' })).contents[0].text, /Origin authentication/);
+  const catalog = await client.callTool({ name: 'pqc_sources', arguments: { query: 'cloudflare', liveOnly: true } });
+  assert.ok(catalog.structuredContent.sources.some(item => item.id === 'cf-origin'));
+  const prompt = await client.getPrompt({ name: 'pqc_migration_review', arguments: { stack: 'Go' } });
+  assert.match(prompt.messages[0].content.text, /Go/);
   const read = await client.callTool({ name: 'pqc_read_guide', arguments: { topic: 'briefing' } });
   assert.equal(read.structuredContent.id, 'briefing');
   const mcpReport = await client.callTool({ name: 'pqc_scan', arguments: {} });

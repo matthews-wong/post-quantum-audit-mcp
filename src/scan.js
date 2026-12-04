@@ -24,7 +24,7 @@ export async function resolveWithin(root, requested) {
   return target;
 }
 
-async function readBounded(filename, cap) {
+export async function readBounded(filename, cap) {
   const handle = await open(filename, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   try {
     const stats = await handle.stat();

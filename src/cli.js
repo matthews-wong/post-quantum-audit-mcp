@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { listSources, readDocument } from './documents.js';
+import { reviewCbom } from './cbom.js';
 import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { guide, search } from './knowledge.js';
@@ -10,6 +12,9 @@ import { auditSchema, auditWorkspace, scanSchema, serve } from './server.js';
 
 const usage = `Usage:
   pqc-helper serve [--workspace PATH] [--allow-tls]
+  pqc-helper sources [QUERY] [--live-only]
+  pqc-helper document SOURCE [--find PHRASE] [--start-line N]
+  pqc-helper cbom PATH [--workspace PATH]
   pqc-helper search [QUERY]
   pqc-helper guide briefing|cloudflare|stack|primitives|audit
   pqc-helper scan [PATH] [--workspace PATH] [--max-files N] [--max-findings N]
@@ -22,6 +27,9 @@ const usage = `Usage:
 const scanFlags = { workspace: { type: 'string' }, 'max-files': { type: 'string' }, 'max-findings': { type: 'string' } };
 const commands = {
   serve: { workspace: { type: 'string' }, 'allow-tls': { type: 'boolean' } },
+  sources: { 'live-only': { type: 'boolean' } },
+  document: { find: { type: 'string' }, 'start-line': { type: 'string' } },
+  cbom: { workspace: { type: 'string' } },
   search: {},
   guide: {},
   scan: scanFlags,
@@ -52,6 +60,16 @@ try {
     switch (command) {
       case 'serve':
         await serve(workspace, { allowTls: values['allow-tls'] });
+        break;
+      case 'sources':
+        print(listSources({ query: first, liveOnly: values['live-only'] }));
+        break;
+      case 'document':
+        print(await readDocument({ source: first, find: values.find, startLine: optionalNumber(values['start-line']) }));
+        break;
+      case 'cbom':
+        if (!first) throw new Error('Select a workspace-relative CBOM file.');
+        print(await reviewCbom(workspace, first));
         break;
       case 'search':
         print(search(first));

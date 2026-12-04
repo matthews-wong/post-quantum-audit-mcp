@@ -2,9 +2,9 @@
 
 ![Two illuminated optical fibers crossing a dark network circuit board](docs/assets/post-quantum-cover.jpg)
 
-Audit a codebase for cryptographic migration work, verify a TLS 1.3 endpoint, and plan upgrades with source-backed guidance. Use the standalone CLI or connect the local Model Context Protocol server to **Codex** or **Claude Code**.
+Find cryptographic dependencies in source code and CycloneDX inventories, verify TLS 1.3 negotiation, and check migration decisions against live publisher documentation. Use the standalone CLI or connect the local Model Context Protocol server to **Codex** or **Claude Code**.
 
-[Quick start](#quick-start) · [Codex and Claude Code](#codex-and-claude-code) · [Audit another project](#audit-another-project) · [References](#research-and-references)
+[Quick start](#quick-start) · [Live documentation](#live-documentation) · [CycloneDX inventories](#cyclonedx-inventories) · [Codex and Claude Code](#codex-and-claude-code) · [Audit another project](#audit-another-project) · [References](#research-and-references)
 
 ## Quick start
 
@@ -29,6 +29,30 @@ node src/cli.js audit --inventory examples/inventory.json \
 
 The demo shows why migration reports should track each connection and cryptographic role. A visitor can negotiate `X25519MLKEM768` at the edge while the origin uses classical `X25519`. Both connections still need independent authentication evidence. [IETF hybrid TLS specification](https://www.rfc-editor.org/info/rfc10024) · [Cloudflare traffic guide](https://developers.cloudflare.com/use-cases/solutions/protect-traffic-post-quantum-encryption/)
 
+## Live documentation
+
+Start with a question such as “How does Cloudflare select a hybrid key exchange for my origin?” Search the local catalog, then fetch the relevant passage directly from the publisher.
+
+```sh
+node src/cli.js sources cloudflare --live-only
+node src/cli.js document cf-origin --find "Automatic key exchange"
+node src/cli.js document hybrid --find "Negotiated Groups"
+```
+
+In an MCP client, use `pqc_sources` with `{"query":"cloudflare","liveOnly":true}`, then `pqc_read_document` with `{"source":"cf-origin","find":"Automatic key exchange"}`. Results include the source URL, retrieval time, line range and SHA-256 digest of the downloaded document. To continue reading, pass `nextLine` as `startLine` and omit the search phrase.
+
+The catalog includes 55 references. Four Cloudflare documents and ten RFCs support live passage retrieval. Each call requests the indexed publisher over HTTPS with a ten-second timeout and a 1 MiB download limit. The phrase search runs locally. Publisher outages surface as tool errors. The bundled guides and source catalog work offline. [Cloudflare origin guide](https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-to-origin/) · [RFC 10024](https://www.rfc-editor.org/info/rfc10024)
+
+## CycloneDX inventories
+
+```sh
+node src/cli.js cbom examples/crypto-bom.json
+```
+
+The example declares ML-KEM-768 and an ECDSA signature inside a service component. The report flags ECDSA for authentication migration and records ML-KEM as a static indication. To establish what the service negotiates, add deployment observations to the audit workflow below.
+
+Use `pqc_review_cbom` with `{"path":"examples/crypto-bom.json"}` or a JSON file under the configured workspace. It accepts CycloneDX 1.6 and 1.7, visits nested components and the metadata component, and reviews up to 100 mapped algorithms per file (4 MiB maximum). Coverage counts show unsupported crypto assets and additional algorithms over the reporting limit. Certificate assets and related key material count toward unsupported coverage. [Sample CBOM](examples/crypto-bom.json) · [CycloneDX JSON reference](https://www.cyclonedx.org/docs/1.7/json/)
+
 ## Codex and Claude Code
 
 After `npm ci`, launch your client from this repository root. The project configurations start the same local stdio server.
@@ -37,6 +61,8 @@ After `npm ci`, launch your client from this repository root. The project config
 | --- | --- | --- |
 | Codex | Trust the project so [`.codex/config.toml`](.codex/config.toml) loads. Use `/mcp` to check the connection. | `$post-quantum-audit` and `$post-quantum-migrate` |
 | Claude Code | Approve the server from [`.mcp.json`](.mcp.json) when prompted. Use `/mcp` to check the connection. | `/post-quantum-audit` and `/post-quantum-migrate` |
+
+Clients with MCP prompt support can also request `pqc_migration_review` with a `stack` argument such as `Go behind Cloudflare`. It walks through source discovery, inventory evidence and rollout checks.
 
 Try asking **“Audit this workspace for post-quantum readiness. Prioritize long-lived data and show what still needs runtime evidence.”** [Codex MCP documentation](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) · [Claude Code MCP documentation](https://code.claude.com/docs/en/mcp)
 
@@ -72,6 +98,8 @@ The static scan examines up to 20,000 entries and 2 MiB per file by default, wit
 | Tool | Purpose |
 | --- | --- |
 | `pqc_search` and `pqc_read_guide` | Search the dated knowledge base or open a guide with primary references. Resources also appear under `pqc://knowledge/`. |
+| `pqc_sources` and `pqc_read_document` | Discover publisher references and retrieve current passages by source ID, phrase or line. |
+| `pqc_review_cbom` | Read a local CycloneDX JSON inventory and triage supported algorithm declarations. |
 | `pqc_scan` | Inspect workspace code, configuration and public certificate files. |
 | `pqc_assess` | Evaluate role-specific observations and get migration guidance for the supplied stack. |
 | `pqc_audit` | Combine source findings, supplied runtime inventory and Cloudflare data. |

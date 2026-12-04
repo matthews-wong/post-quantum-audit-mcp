@@ -3,7 +3,7 @@ name: post-quantum-migrate
 description: Plan source-backed post-quantum cryptography upgrades for a development stack, Cloudflare, cloud TLS and KMS, SSH, certificates, token signing, hashes or long-lived data.
 ---
 
-Use `pqc_search` and `pqc_read_guide` to locate dated evidence, then read the applicable sources for current product and policy details. If MCP is unavailable, use the helper CLI `search` and `guide` commands.
+Use `pqc_search` and `pqc_read_guide` to locate dated evidence, then use `pqc_sources` and `pqc_read_document` for supported live references. Cite the returned publisher URL and retrieval date. If MCP is unavailable, use the helper CLI `search` and `guide` commands.
 
 1. Identify deployed versions, crypto backends, traffic termination, key owners and counterparties. Use the audit skill when inventory is incomplete.
 2. Read primitives, stack and briefing. Use a protocol-supported migration profile. Distinguish symmetric and password-hash guidance from migration of RSA and elliptic-curve keys. Apply jurisdictional dates only to systems they cover.

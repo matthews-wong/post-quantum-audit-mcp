@@ -1,0 +1,25 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "components": [
+    {
+      "type": "application",
+      "name": "example-service",
+      "components": [
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "example-kem",
+          "name": "ML-KEM-768",
+          "cryptoProperties": {"assetType": "algorithm", "algorithmProperties": {"primitive": "kem"}}
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "example-signature",
+          "name": "ECDSA",
+          "cryptoProperties": {"assetType": "algorithm", "algorithmProperties": {"primitive": "signature"}}
+        }
+      ]
+    }
+  ]
+}
