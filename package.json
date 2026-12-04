@@ -1,6 +1,6 @@
 {
   "name": "post-quantum-audit-mcp",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Source-backed post-quantum migration guidance and cryptographic inventory",
   "type": "module",
@@ -14,7 +14,8 @@
     "test": "node --test",
     "start": "node src/cli.js serve",
     "docs:build": "node scripts/build-docs.js",
-    "docs:check": "node scripts/build-docs.js --check"
+    "docs:check": "node scripts/build-docs.js --check",
+    "eval:agent": "node --test test/agent-workflows.test.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

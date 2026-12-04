@@ -1,14 +1,8 @@
 #!/usr/bin/env node
-import { listSources, readDocument } from './documents.js';
-import { reviewCbom } from './cbom.js';
 import { readFile, realpath } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
-import { guide, search } from './knowledge.js';
-import { scanWorkspace } from './scan.js';
-import { assess } from './assess.js';
-import { observeTls } from './tls.js';
-import { readTrafficFile, summarizeCloudflare } from './cloudflare.js';
-import { auditSchema, auditWorkspace, scanSchema, serve } from './server.js';
+import { createCore } from './core.js';
+import { readTrafficFile } from './cloudflare.js';
 
 const usage = `Usage:
   pqc-helper serve [--workspace PATH] [--allow-tls]
@@ -52,47 +46,50 @@ try {
     if (positionals.length > (command === 'serve' ? 0 : 1)) throw new Error('Unexpected positional argument.');
     const workspace = values.workspace ?? process.cwd();
     const scope = { path: first, maxFiles: optionalNumber(values['max-files']), maxFindings: optionalNumber(values['max-findings']) };
-    switch (command) {
-      case 'serve':
-        await serve(workspace, { allowTls: values['allow-tls'] });
-        break;
-      case 'sources':
-        print(listSources({ query: first, liveOnly: values['live-only'] }));
-        break;
-      case 'document':
-        print(await readDocument({ source: first, find: values.find, startLine: optionalNumber(values['start-line']), expectedSha256: values['expected-sha256'] }));
-        break;
-      case 'cbom':
-        if (!first) throw new Error('Select a workspace-relative CBOM file.');
-        print(await reviewCbom(workspace, first, values.cursor));
-        break;
-      case 'search':
-        print(search(first));
-        break;
-      case 'guide':
-        process.stdout.write(guide(first).body);
-        break;
-      case 'scan':
-        print(await scanWorkspace(workspace, scanSchema.parse(scope)));
-        break;
-      case 'audit':
-        print(await auditWorkspace(workspace, auditSchema.parse({
-          ...scope,
-          inventory: values.inventory ? JSON.parse(await readFile(values.inventory, 'utf8')) : undefined,
-          cloudflareRows: values['cloudflare-log'] ? await readTrafficFile(await realpath(values['cloudflare-log'])) : undefined
-        })));
-        break;
-      case 'assess':
-        if (!first) throw new Error('Provide an inventory JSON file.');
-        print(assess(JSON.parse(await readFile(first, 'utf8'))));
-        break;
-      case 'cloudflare-traffic':
-        if (!first) throw new Error('Provide a Cloudflare JSON or NDJSON export.');
-        print(summarizeCloudflare({ rows: await readTrafficFile(await realpath(first)) }));
-        break;
-      case 'tls':
-        print(await observeTls({ host: first, port: optionalNumber(values.port), hybridOnly: values['hybrid-only'] }));
-        break;
+    if (command === 'serve') {
+      const { serve } = await import('./server.js');
+      await serve(workspace, { allowTls: values['allow-tls'] });
+    } else {
+      const { operations } = createCore({ workspace, allowTls: command === 'tls' });
+      switch (command) {
+        case 'sources':
+          print(await operations.sources.run({ query: first, liveOnly: values['live-only'] }));
+          break;
+        case 'document':
+          print(await operations.read_document.run({ source: first, find: values.find, startLine: optionalNumber(values['start-line']), expectedSha256: values['expected-sha256'] }));
+          break;
+        case 'cbom':
+          if (!first) throw new Error('Select a workspace-relative CBOM file.');
+          print(await operations.review_cbom.run({ path: first, cursor: values.cursor }));
+          break;
+        case 'search':
+          print(await operations.search.run({ query: first }));
+          break;
+        case 'guide':
+          process.stdout.write((await operations.read_guide.run({ topic: first })).body);
+          break;
+        case 'scan':
+          print(await operations.scan.run(scope));
+          break;
+        case 'audit':
+          print(await operations.audit.run({
+            ...scope,
+            inventory: values.inventory ? JSON.parse(await readFile(values.inventory, 'utf8')) : undefined,
+            cloudflareRows: values['cloudflare-log'] ? await readTrafficFile(await realpath(values['cloudflare-log'])) : undefined
+          }));
+          break;
+        case 'assess':
+          if (!first) throw new Error('Provide an inventory JSON file.');
+          print(await operations.assess.run(JSON.parse(await readFile(first, 'utf8'))));
+          break;
+        case 'cloudflare-traffic':
+          if (!first) throw new Error('Provide a Cloudflare JSON or NDJSON export.');
+          print(await operations.cloudflare_traffic.run({ rows: await readTrafficFile(await realpath(first)) }));
+          break;
+        case 'tls':
+          print(await operations.tls_observe.run({ host: first, port: optionalNumber(values.port), hybridOnly: values['hybrid-only'] }));
+          break;
+      }
     }
   }
 } catch (error) {

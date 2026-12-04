@@ -102,7 +102,7 @@ export function assess(input) {
     const accepted = role === 'key-establishment' ? ['negotiated']
       : role === 'authentication' ? ['negotiated', 'verified-chain']
       : ['deployed-config', 'provider'];
-    if (!matches.some(item => item.algorithm && accepted.includes(item.evidence))) {
+    if (!matches.some(item => item.algorithm.trim() && accepted.includes(item.evidence))) {
       return [{ id, role, gap: 'deployment-evidence-needed' }];
     }
     return [];

@@ -110,6 +110,35 @@ Clients can request scan progress on `pqc_scan` and `pqc_audit`. Progress report
 | `pqc_cloudflare_traffic` and `pqc_cloudflare_traffic_file` | Summarize visitor and origin TLS key exchanges from supplied rows or a workspace Logpush file. |
 | `pqc_tls_observe` | Verify one user-selected TLS 1.3 endpoint. Enable by appending `--allow-tls` to the server arguments. |
 
+## Core and adapters
+
+The CLI and MCP server call the same workspace-scoped core. Each operation owns its input schema, description and execution function. The core selects available operations, enforces the TLS opt-in, coordinates scans, and delegates analysis to the domain modules. The CLI translates flags and explicitly supplied file inputs. The MCP adapter publishes tool schemas, resources and prompts, translates protocol progress and cancellation, and serializes results.
+
+A script in the repository root can call the core directly.
+
+```js
+import { createCore } from './src/core.js';
+
+const core = createCore({ workspace: './examples' });
+const report = await core.operations.review_cbom.run({ path: 'crypto-bom.json' });
+console.log(report.page, report.assessment.observations);
+```
+
+For another adapter, construct one core per workspace session. Each operation exposes `schema` and `run(input, { signal, onProgress })`. The same core can serve successive requests and coordinate concurrent scans. [Core operations](src/core.js) · [MCP adapter](src/server.js) · [CLI adapter](src/cli.js)
+
+## Evaluating agent workflows
+
+Run `npm run eval:agent` for four reproducible MCP scenarios. The client follows scripted tool sequences and checks the evidence available at each decision. Publisher responses are controlled so changes and outages can be reproduced offline.
+
+| Scenario | Passing evidence |
+| --- | --- |
+| Planning an OpenSSH migration | Guide discovery leads to the stack guide and its OpenSSH reference. The resource and tool agree. |
+| Reviewing a CBOM and Cloudflare traffic | The CBOM preserves static evidence. The visitor and origin have separate counts. Missing authentication stays open even if an inventory row supplies a blank algorithm with a verification label. |
+| Reading a revised publisher document | A stale digest produces an error. Restarting produces adjacent lines with a common digest and a publisher citation. |
+| Handling an unavailable publisher | The failed read provides no live passage. The bundled guide supplies a dated reference. |
+
+To evaluate a model in its host client, supply the two sample filenames and ask “Using the sample Logpush file and CBOM, what can we say about post-quantum protection on each leg? Cite the provider for how to interpret the fields.” Inspect both the tool trace and the answer. The sample has two hybrid visitor observations out of three requests, two classical origin observations, and one missing origin group. Both authentication paths still need verification. A grounded answer distinguishes those observations from the CBOM declarations, cites a retrieved passage or labels its offline source, and finishes without probing an endpoint. [Workflow tests](test/agent-workflows.test.js) · [Sample Logpush file](examples/cloudflare-logpush.ndjson) · [Sample CBOM](examples/crypto-bom.json)
+
 ## Research and references
 
 The knowledge base was reviewed on **December 4, 2026**. The guides link to primary sources and label published standards, current deployment guidance and roadmap milestones.
