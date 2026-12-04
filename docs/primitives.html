@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cryptographic primitives and migration decisions | Post-Quantum Audit MCP</title>
+<meta name="description" content="Plan migration by cryptographic role, from key establishment and signatures to symmetric encryption, hashes and password storage.">
+<link rel="canonical" href="https://matthews-wong.github.io/post-quantum-audit-mcp/primitives.html">
+<link rel="alternate" type="text/markdown" href="https://raw.githubusercontent.com/matthews-wong/post-quantum-audit-mcp/main/knowledge/primitives.md">
+<link rel="describedby" type="text/plain" href="llms.txt">
+<link rel="sitemap" type="application/xml" href="sitemap.xml">
+<link rel="stylesheet" href="style.css">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Cryptographic primitives and migration decisions | Post-Quantum Audit MCP">
+<meta property="og:description" content="Plan migration by cryptographic role, from key establishment and signatures to symmetric encryption, hashes and password storage.">
+<meta property="og:url" content="https://matthews-wong.github.io/post-quantum-audit-mcp/primitives.html">
+<meta property="og:image" content="https://matthews-wong.github.io/post-quantum-audit-mcp/assets/post-quantum-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Cryptographic primitives and migration decisions","description":"Plan migration by cryptographic role, from key establishment and signatures to symmetric encryption, hashes and password storage.","url":"https://matthews-wong.github.io/post-quantum-audit-mcp/primitives.html","author":{"@type":"Person","name":"Matthews Wong","url":"https://github.com/matthews-wong"},"headline":"Cryptographic primitives and migration decisions","isPartOf":{"@type":"WebSite","name":"Post-Quantum Audit MCP","url":"https://matthews-wong.github.io/post-quantum-audit-mcp/"}}</script>
+</head>
+<body>
+<nav aria-label="Documentation"><a href="https://matthews-wong.github.io/post-quantum-audit-mcp/">Post-Quantum Audit MCP</a><a href="https://matthews-wong.github.io/post-quantum-audit-mcp/#research-and-references">Guides</a><a href="mcp-catalog.json">Tool catalog</a><a href="https://github.com/matthews-wong/post-quantum-audit-mcp">GitHub</a></nav>
+<main>
+<h1 id="cryptographic-primitives-and-migration-decisions">Cryptographic primitives and migration decisions</h1>
+<table>
+<thead>
+<tr>
+<th>Evidence</th>
+<th>Role and action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SSLv2/3, TLS 1.0/1.1</td>
+<td>Legacy protocol debt. Remove obsolete negotiation today. Prefer TLS 1.3, evaluate any TLS 1.2 exception by policy and client inventory, and measure the negotiated group.</td>
+</tr>
+<tr>
+<td>TLS 1.3 on its own</td>
+<td>A protocol version. A session using classical X25519 or P-256 still has classical key establishment, including with AES-256-GCM. A TLS 1.3 cipher suite names AEAD and hash, while the group controls key agreement.</td>
+</tr>
+<tr>
+<td>RSA encryption/transport, DH, ECDH and X25519</td>
+<td>Quantum-vulnerable key establishment. Prioritize paths carrying data with a long secrecy lifetime. Use a protocol-supported hybrid with ML-KEM where interoperable and approved.</td>
+</tr>
+<tr>
+<td>RSA signatures, ECDSA, Ed25519, DSA</td>
+<td>Quantum-vulnerable authentication. Inventory leaf and issuer keys, issued credentials and verifiers, token consumers, firmware and release signing. Test a supported ML-DSA or SLH-DSA profile where available.</td>
+</tr>
+<tr>
+<td>AES, ChaCha20-Poly1305, SHA-2, SHA-3 and HMAC</td>
+<td>Review strength, construction, key size, and use. Known generic quantum speedups have a different effect from Shor&#39;s algorithm on RSA and ECC. NIST IR 8547 treats approved symmetric primitives offering at least 128 bits of classical security as meeting at least its category 1 requirements. Use AES-256 where the relevant policy or security margin calls for it.</td>
+</tr>
+<tr>
+<td>MD5/SHA-1, DES/3DES, RC4</td>
+<td>Investigate weak legacy cryptography independently of PQC. Distinguish signatures and attacker-controlled collision contexts from checksums. Migrate security-sensitive use to approved modern constructions.</td>
+</tr>
+<tr>
+<td>Password hashing</td>
+<td>Review salted Argon2id or the applicable policy-approved password KDF. A raw SHA-256 digest of a password is a password storage concern. Rehash on login or use a planned reset flow.</td>
+</tr>
+<tr>
+<td>JWT / JOSE</td>
+<td>Inventory the actual signer and verifier allowlists. RS/ES and EdDSA indicate classical public-key signatures, while HS uses shared secrets and changes the trust model. RFC 9964 defines ML-DSA for JOSE and COSE. Before rollout, check issuer, verifier, JWKS, token size, and rollover behavior.</td>
+</tr>
+<tr>
+<td>KMS envelope encryption</td>
+<td>Inspect both the data AEAD and the key-encryption or key-establishment mechanism. Track historical ciphertext and key version needs. Confirm whether rewrapping is enough or re-encryption is required for the specific storage format.</td>
+</tr>
+</tbody></table>
+<p>Hybrid key establishment protects recorded encrypted sessions against harvest now, decrypt later when supported and actually negotiated. For signatures, consider live impersonation plus long-lived artifacts that will still be trusted after migration. A KEM derives a shared secret. A signature authenticates. Use maintained protocol implementations with standardized combiners, authenticated encryption, and implementation guidance.</p>
+<p><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">NIST IR 8547</a> · <a href="https://www.rfc-editor.org/info/rfc8996">RFC 8996</a> · <a href="https://www.rfc-editor.org/info/rfc10024">RFC 10024</a> · <a href="https://csrc.nist.gov/pubs/sp/800/227/final">NIST KEM guidance</a> · <a href="https://www.rfc-editor.org/info/rfc8725">JWT guidance</a> · <a href="https://www.rfc-editor.org/info/rfc9106">Argon2</a></p>
+<p><a href="https://datatracker.ietf.org/doc/html/rfc9964">RFC 9964 for JOSE and COSE</a> · <a href="https://datatracker.ietf.org/doc/html/rfc9881">RFC 9881 for X.509</a></p>
+
+</main>
+<footer><span>Research reviewed <time datetime="2026-12-04">2026-12-04</time></span><a href="https://raw.githubusercontent.com/matthews-wong/post-quantum-audit-mcp/main/knowledge/primitives.md">Read Markdown</a><a href="llms.txt">AI documentation index</a><a href="https://github.com/matthews-wong/post-quantum-audit-mcp/blob/main/CITATION.cff">Cite this project</a></footer>
+</body>
+</html>

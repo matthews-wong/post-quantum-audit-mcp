@@ -4,6 +4,8 @@
 
 Find cryptographic dependencies in source code and CycloneDX inventories, verify TLS 1.3 negotiation, and check migration decisions against live publisher documentation. Use the standalone CLI or connect the local Model Context Protocol server to **Codex** or **Claude Code**.
 
+The server exposes **9 tools by default**, or **10 with live TLS observation enabled**, plus 5 guide resources and 1 migration prompt. For integration, the public catalog lists each tool's input schema and required server flags. [Documentation](https://matthews-wong.github.io/post-quantum-audit-mcp/) · [Tool catalog (JSON)](https://matthews-wong.github.io/post-quantum-audit-mcp/mcp-catalog.json) · [Documentation index for AI clients](https://matthews-wong.github.io/post-quantum-audit-mcp/llms.txt)
+
 [Quick start](#quick-start) · [Live documentation](#live-documentation) · [CycloneDX inventories](#cyclonedx-inventories) · [Codex and Claude Code](#codex-and-claude-code) · [Audit another project](#audit-another-project) · [References](#research-and-references)
 
 ## Quick start
@@ -122,4 +124,4 @@ For research updates, record the primary URL, publication or revision date and a
 
 ## Author and license
 
-**Matthews Wong** · [@matthews-wong](https://github.com/matthews-wong) · [MIT License](LICENSE)
+**Matthews Wong** · [@matthews-wong](https://github.com/matthews-wong) · [Cite this software](CITATION.cff) · [MIT License](LICENSE)

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cryptographic inventory and rollout runbook | Post-Quantum Audit MCP</title>
+<meta name="description" content="Build a cryptographic inventory, prioritize migration by data lifetime and validate deployment evidence before rollout.">
+<link rel="canonical" href="https://matthews-wong.github.io/post-quantum-audit-mcp/audit.html">
+<link rel="alternate" type="text/markdown" href="https://raw.githubusercontent.com/matthews-wong/post-quantum-audit-mcp/main/knowledge/audit.md">
+<link rel="describedby" type="text/plain" href="llms.txt">
+<link rel="sitemap" type="application/xml" href="sitemap.xml">
+<link rel="stylesheet" href="style.css">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Cryptographic inventory and rollout runbook | Post-Quantum Audit MCP">
+<meta property="og:description" content="Build a cryptographic inventory, prioritize migration by data lifetime and validate deployment evidence before rollout.">
+<meta property="og:url" content="https://matthews-wong.github.io/post-quantum-audit-mcp/audit.html">
+<meta property="og:image" content="https://matthews-wong.github.io/post-quantum-audit-mcp/assets/post-quantum-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Cryptographic inventory and rollout runbook","description":"Build a cryptographic inventory, prioritize migration by data lifetime and validate deployment evidence before rollout.","url":"https://matthews-wong.github.io/post-quantum-audit-mcp/audit.html","author":{"@type":"Person","name":"Matthews Wong","url":"https://github.com/matthews-wong"},"headline":"Cryptographic inventory and rollout runbook","isPartOf":{"@type":"WebSite","name":"Post-Quantum Audit MCP","url":"https://matthews-wong.github.io/post-quantum-audit-mcp/"}}</script>
+</head>
+<body>
+<nav aria-label="Documentation"><a href="https://matthews-wong.github.io/post-quantum-audit-mcp/">Post-Quantum Audit MCP</a><a href="https://matthews-wong.github.io/post-quantum-audit-mcp/#research-and-references">Guides</a><a href="mcp-catalog.json">Tool catalog</a><a href="https://github.com/matthews-wong/post-quantum-audit-mcp">GitHub</a></nav>
+<main>
+<h1 id="inventory-and-migration-runbook">Inventory and migration runbook</h1>
+<ol>
+<li><strong>Map deployment boundaries.</strong> List repositories, running images, traffic legs, TLS termination, external APIs, trust stores, identity endpoints, signing processes, HSMs and KMS keys. Include archives, devices and vendor-provided infrastructure. Assign owners.</li>
+<li><strong>Inventory cryptographic functions.</strong> Capture component and version, algorithm and parameters, key source, role, protocol, retention or trust lifetime, trust boundary, counterparties, environment, evidence type and collection time. Save repository evidence pointers without literals or key material. Record deployed evidence separately from source and intention.</li>
+<li><strong>Prioritize exposure.</strong> Long-lived sensitive traffic with classical public-key exchange takes priority for harvest now, decrypt later. Long-lived trusted artifacts and difficult-to-rotate trust anchors need early engineering. Evaluate criticality, ease of interception, dependency lead time and business mandate. Address confirmed legacy and insecure validation findings alongside the migration.</li>
+<li><strong>Close gaps in coverage.</strong> Add deployed endpoint observations and provider telemetry. Collect dependency and binary inventories, cryptographic bill of materials where available, cloud settings, HSM capabilities and attestation. Review authentication by inspecting the negotiated signature and validated trust chain. Audit worker, proxy and origin legs independently.</li>
+<li><strong>Pilot migrations.</strong> Start with maintained implementations and a standardized profile. Canary representative client versions, middleboxes, TCP and QUIC paths, retries and full/resumed sessions. Measure fallback, latency, handshake size, fragmentation, failures, CPU and bytes. For signatures, test certificate chains, token limits, rollout ordering, rotation and old verifier compatibility.</li>
+<li><strong>Roll out and re-audit.</strong> Define thresholds and rollback triggers before enforcement. Use explicit expiry dates for compatibility exceptions. Preserve old verification paths only for the required retention window. Record the negotiated profile over time and repeat discovery on releases and infrastructure changes. Track source corrections and published timeline updates.</li>
+</ol>
+<p>For evidence imports, asset roles can be key establishment, authentication, data encryption, hashing, password storage or key management. Use one row per role and connection, even when multiple roles share the same endpoint.</p>
+<p><a href="https://www.nccoe.nist.gov/applied-cryptography/migration-to-pqc">NCCoE discovery and interoperability</a> · <a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">NIST transition report</a> · <a href="https://learn.microsoft.com/en-us/security/saf/foundations/post-quantum-cryptography-readiness">Microsoft migration guidance</a></p>
+<p>For interchange with existing inventory systems, CycloneDX CBOM can describe algorithms, certificates, protocols and relationships. Keep evidence provenance and separate records for distinct roles and connection legs when preparing an export. <a href="https://cyclonedx.org/capabilities/cbom/">CycloneDX CBOM</a></p>
+
+</main>
+<footer><span>Research reviewed <time datetime="2026-12-04">2026-12-04</time></span><a href="https://raw.githubusercontent.com/matthews-wong/post-quantum-audit-mcp/main/knowledge/audit.md">Read Markdown</a><a href="llms.txt">AI documentation index</a><a href="https://github.com/matthews-wong/post-quantum-audit-mcp/blob/main/CITATION.cff">Cite this project</a></footer>
+</body>
+</html>

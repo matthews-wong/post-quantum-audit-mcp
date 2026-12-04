@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runtime, protocol and provider compatibility | Post-Quantum Audit MCP</title>
+<meta name="description" content="Check post-quantum compatibility across TLS and SSH implementations, language runtimes and managed cloud services.">
+<link rel="canonical" href="https://matthews-wong.github.io/post-quantum-audit-mcp/stack.html">
+<link rel="alternate" type="text/markdown" href="https://raw.githubusercontent.com/matthews-wong/post-quantum-audit-mcp/main/knowledge/stack.md">
+<link rel="describedby" type="text/plain" href="llms.txt">
+<link rel="sitemap" type="application/xml" href="sitemap.xml">
+<link rel="stylesheet" href="style.css">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Runtime, protocol and provider compatibility | Post-Quantum Audit MCP">
+<meta property="og:description" content="Check post-quantum compatibility across TLS and SSH implementations, language runtimes and managed cloud services.">
+<meta property="og:url" content="https://matthews-wong.github.io/post-quantum-audit-mcp/stack.html">
+<meta property="og:image" content="https://matthews-wong.github.io/post-quantum-audit-mcp/assets/post-quantum-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Runtime, protocol and provider compatibility","description":"Check post-quantum compatibility across TLS and SSH implementations, language runtimes and managed cloud services.","url":"https://matthews-wong.github.io/post-quantum-audit-mcp/stack.html","author":{"@type":"Person","name":"Matthews Wong","url":"https://github.com/matthews-wong"},"headline":"Runtime, protocol and provider compatibility","isPartOf":{"@type":"WebSite","name":"Post-Quantum Audit MCP","url":"https://matthews-wong.github.io/post-quantum-audit-mcp/"}}</script>
+</head>
+<body>
+<nav aria-label="Documentation"><a href="https://matthews-wong.github.io/post-quantum-audit-mcp/">Post-Quantum Audit MCP</a><a href="https://matthews-wong.github.io/post-quantum-audit-mcp/#research-and-references">Guides</a><a href="mcp-catalog.json">Tool catalog</a><a href="https://github.com/matthews-wong/post-quantum-audit-mcp">GitHub</a></nav>
+<main>
+<h1 id="deployment-compatibility">Deployment compatibility</h1>
+<p>Use a maintained version for production. The release references below establish a capability floor or product status. Capture the crypto provider, image/build, operating system, configuration, and peer before deciding readiness.</p>
+<table>
+<thead>
+<tr>
+<th>Stack</th>
+<th>Starting point</th>
+<th>Evidence to collect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OpenSSL / reverse proxy</td>
+<td>OpenSSL 3.5 LTS supports native ML-KEM, ML-DSA and SLH-DSA and hybrid TLS.</td>
+<td>Check runtime linkage/provider, TLS 1.3, effective groups, compatibility of larger ClientHello messages, and verified negotiation. NGINX, HAProxy and other frontends can inherit support from the TLS library they actually load.</td>
+</tr>
+<tr>
+<td>Go</td>
+<td>Go 1.24 added X25519MLKEM768 to its default groups when CurvePreferences is nil.</td>
+<td>Inspect custom CurvePreferences, build info and GODEBUG, then verify on the deployed binary. Replace old Kyber draft configurations.</td>
+</tr>
+<tr>
+<td>Node.js</td>
+<td>The Node crypto API documents ML-KEM and ML-DSA with per-API version history.</td>
+<td>Check process.versions.openssl, runtime APIs and bundling. Verify a real TLS connection since application crypto APIs and TLS configuration represent different capabilities.</td>
+</tr>
+<tr>
+<td>Java</td>
+<td>JDK 24 JEPs 496 and 497 add ML-KEM and ML-DSA APIs. JDK 27 SunJSSE supports the three standardized TLS hybrids and defaults to X25519MLKEM768. Check release notes for backports in your vendor build.</td>
+<td>Inspect the deployed JSSE or alternate provider and verify the negotiated TLS group and signature support in the exact JDK build.</td>
+</tr>
+<tr>
+<td>Python, Rust, .NET</td>
+<td>Inspect the effective TLS implementation such as Python ssl&#39;s OpenSSL, Rust&#39;s rustls crypto provider, or the OS TLS provider used by .NET.</td>
+<td>Pin the resolved dependency and binary image. Test the library/runtime configuration and the peer.</td>
+</tr>
+<tr>
+<td>OpenSSH</td>
+<td>ML-KEM hybrid key exchange appeared in 9.9 and became preferred in 10.0. The sntrup761 hybrid appears in defaults from 9.0.</td>
+<td>Inspect ssh -G and sshd -T configuration, and capture the negotiated KEX when connecting to an approved host. Track host and user signatures separately.</td>
+</tr>
+<tr>
+<td>AWS</td>
+<td>CloudFront, KMS, IAM and S3 are among services with hybrid TLS. KMS offers ML-KEM key specs with regional exceptions.</td>
+<td>Validate service endpoint, SDK, policy and region. Inspect key type and operations for stored data or signing separately from TLS to the API.</td>
+</tr>
+<tr>
+<td>Google Cloud</td>
+<td>Google Cloud reports GA support for ML-KEM, ML-DSA and SLH-DSA in Cloud KMS.</td>
+<td>Check exact key purpose, protection level, region and caller. Validate external and internal TLS paths independently.</td>
+</tr>
+<tr>
+<td>Microsoft / Azure</td>
+<td>Azure Key Vault documents supported types and AES-256 HSM options. Microsoft publishes readiness guidance.</td>
+<td>Check the exact Azure service, key API, HSM tier, region and TLS listener for supported PQ options.</td>
+</tr>
+<tr>
+<td>Kubernetes and service mesh</td>
+<td>Trace Ingress/Gateway → service proxy → workload, and scrape egress destinations, storage and control plane connections.</td>
+<td>Capture controller and sidecar image digest, crypto backend, parent gateway settings, cert-manager issuers and pod-to-pod negotiated TLS.</td>
+</tr>
+<tr>
+<td>Other protocols</td>
+<td>Include databases, queues, VPN/IKE/IPsec, DNSSEC, DKIM, email transport, S/MIME and firmware.</td>
+<td>Follow the protocol&#39;s standardization and vendor profile. Test both peers, packet/record sizes, payload constraints, long-lived trust roots and embedded-device upgrade paths.</td>
+</tr>
+</tbody></table>
+<p><a href="https://www.openssl-corporation.org/post-quantum.html">OpenSSL</a> · <a href="https://go.dev/doc/go1.24">Go</a> · <a href="https://nodejs.org/api/crypto.html">Node</a> · <a href="https://openjdk.org/jeps/496">JEP 496</a> · <a href="https://openjdk.org/jeps/497">JEP 497</a> · <a href="https://www.openssh.org/pq.html">OpenSSH</a> · <a href="https://aws.amazon.com/security/post-quantum-cryptography/">AWS</a> · <a href="https://aws.amazon.com/about-aws/whats-new/2026/10/kms-ml-kem-post-quantum/">AWS KMS</a> · <a href="https://cloud.google.com/blog/products/identity-security/pqc-in-plaintext-google-clouds-post-quantum-cryptography-roadmap">Google Cloud</a> · <a href="https://learn.microsoft.com/en-us/azure/key-vault/keys/about-keys">Azure Key Vault</a></p>
+<p><a href="https://www.oracle.com/java/technologies/javase/27all-relnotes.html">Oracle JDK 27 release notes</a> · <a href="https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-support/">Cloudflare compatible software</a></p>
+<p>For IKEv2, RFC 9370 specifies the multiple key exchange framework. Check the ML-KEM specification status and your two devices’ exact profile. Record IPsec authentication, IKE session key exchange, and rekeying separately. <a href="https://datatracker.ietf.org/doc/html/rfc9370">RFC 9370</a> · <a href="https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-mlkem/">IETF ML-KEM in IKEv2</a></p>
+
+</main>
+<footer><span>Research reviewed <time datetime="2026-12-04">2026-12-04</time></span><a href="https://raw.githubusercontent.com/matthews-wong/post-quantum-audit-mcp/main/knowledge/stack.md">Read Markdown</a><a href="llms.txt">AI documentation index</a><a href="https://github.com/matthews-wong/post-quantum-audit-mcp/blob/main/CITATION.cff">Cite this project</a></footer>
+</body>
+</html>

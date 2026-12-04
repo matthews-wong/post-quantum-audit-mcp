@@ -1,0 +1,25 @@
+# Post-Quantum Audit MCP
+
+> Audit post-quantum readiness with a local MCP server and CLI for cryptographic inventories, CycloneDX CBOMs, TLS observations and source-backed migration guidance.
+
+Install from the Git repository with Node.js 22 or newer. MCP clients launch a local stdio process. The default server exposes 9 tools, 5 resources and 1 prompt. Starting it with --allow-tls exposes 10 tools in total.
+
+## Start here
+
+- [README](https://raw.githubusercontent.com/matthews-wong/post-quantum-audit-mcp/main/README.md): Installation, MCP client configuration, example commands and audit coverage.
+- [MCP catalog](https://matthews-wong.github.io/post-quantum-audit-mcp/mcp-catalog.json): Tool input schemas, required flags, resource URIs and prompt arguments.
+- [Primary source index](https://raw.githubusercontent.com/matthews-wong/post-quantum-audit-mcp/main/knowledge/index.json): Publisher links and guide bibliography. Research reviewed 2026-12-04.
+- [Software citation](https://raw.githubusercontent.com/matthews-wong/post-quantum-audit-mcp/main/CITATION.cff): Project authorship and citation metadata.
+
+## Guides
+
+- [December developments and standards](https://raw.githubusercontent.com/matthews-wong/post-quantum-audit-mcp/main/knowledge/briefing.md): Find dated post-quantum standards, government transition milestones and industry announcements with links to the original publications.
+- [Cloudflare deployment and verification](https://raw.githubusercontent.com/matthews-wong/post-quantum-audit-mcp/main/knowledge/cloudflare.md): Review post-quantum key exchange for Cloudflare visitor and origin connections, Logpush verification and product rollout guidance.
+- [Runtime, protocol and provider compatibility](https://raw.githubusercontent.com/matthews-wong/post-quantum-audit-mcp/main/knowledge/stack.md): Check post-quantum compatibility across TLS and SSH implementations, language runtimes and managed cloud services.
+- [Cryptographic primitives and migration decisions](https://raw.githubusercontent.com/matthews-wong/post-quantum-audit-mcp/main/knowledge/primitives.md): Plan migration by cryptographic role, from key establishment and signatures to symmetric encryption, hashes and password storage.
+- [Cryptographic inventory and rollout runbook](https://raw.githubusercontent.com/matthews-wong/post-quantum-audit-mcp/main/knowledge/audit.md): Build a cryptographic inventory, prioritize migration by data lifetime and validate deployment evidence before rollout.
+
+## Examples
+
+- [CycloneDX cryptography inventory](https://raw.githubusercontent.com/matthews-wong/post-quantum-audit-mcp/main/examples/crypto-bom.json): Synthetic CBOM for the inventory review tool.
+- [Deployment inventory](https://raw.githubusercontent.com/matthews-wong/post-quantum-audit-mcp/main/examples/inventory.json): Evidence format for the assessment and audit tools.

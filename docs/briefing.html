@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>December developments and standards | Post-Quantum Audit MCP</title>
+<meta name="description" content="Find dated post-quantum standards, government transition milestones and industry announcements with links to the original publications.">
+<link rel="canonical" href="https://matthews-wong.github.io/post-quantum-audit-mcp/briefing.html">
+<link rel="alternate" type="text/markdown" href="https://raw.githubusercontent.com/matthews-wong/post-quantum-audit-mcp/main/knowledge/briefing.md">
+<link rel="describedby" type="text/plain" href="llms.txt">
+<link rel="sitemap" type="application/xml" href="sitemap.xml">
+<link rel="stylesheet" href="style.css">
+<meta property="og:type" content="article">
+<meta property="og:title" content="December developments and standards | Post-Quantum Audit MCP">
+<meta property="og:description" content="Find dated post-quantum standards, government transition milestones and industry announcements with links to the original publications.">
+<meta property="og:url" content="https://matthews-wong.github.io/post-quantum-audit-mcp/briefing.html">
+<meta property="og:image" content="https://matthews-wong.github.io/post-quantum-audit-mcp/assets/post-quantum-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"December developments and standards","description":"Find dated post-quantum standards, government transition milestones and industry announcements with links to the original publications.","url":"https://matthews-wong.github.io/post-quantum-audit-mcp/briefing.html","author":{"@type":"Person","name":"Matthews Wong","url":"https://github.com/matthews-wong"},"headline":"December developments and standards","isPartOf":{"@type":"WebSite","name":"Post-Quantum Audit MCP","url":"https://matthews-wong.github.io/post-quantum-audit-mcp/"}}</script>
+</head>
+<body>
+<nav aria-label="Documentation"><a href="https://matthews-wong.github.io/post-quantum-audit-mcp/">Post-Quantum Audit MCP</a><a href="https://matthews-wong.github.io/post-quantum-audit-mcp/#research-and-references">Guides</a><a href="mcp-catalog.json">Tool catalog</a><a href="https://github.com/matthews-wong/post-quantum-audit-mcp">GitHub</a></nav>
+<main>
+<h1 id="december-2026-briefing-and-standards">December 2026 briefing and standards</h1>
+<p>Reviewed 2026-12-04.</p>
+<ul>
+<li>On December 2, the joint industry statement backed accelerated migration to NIST PQC. OpenAI&#39;s edition lists Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle. Anthropic&#39;s current edition additionally lists Meta. Attribute the roster to the edition cited. <a href="https://openai.com/index/joint-statement-post-quantum-cryptography/">OpenAI</a> · <a href="https://www.anthropic.com/news/joint-statement-post-quantum-cryptography">Anthropic</a></li>
+<li>ONCD, NSA and CISA reported undisclosed results affecting some cryptography in use and assessed that recent AI advances posed no immediate, widespread threat to that cryptography. This is an assessment of a developing situation. Track official advisories and keep the architecture ready for accelerated migration. <a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/">Government statement</a></li>
+<li>On December 3, NIST reaffirmed confidence in its PQC standards and announced work on a more aggressive deprecation schedule. October&#39;s final IR 8547 is the published baseline. Its transition tables generally deprecate covered classical public-key schemes after 2030 and disallow them after 2035. US high-priority federal systems have earlier requirements, including a December 31, 2030 key-establishment milestone under OMB M-26-15. Apply policy to its specific scope and recheck dates before setting a compliance deadline. <a href="https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security">NIST statement</a> · <a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">Final transition report</a></li>
+<li>UK NCSC advises discovery and planning by 2028, priority migration by 2031, and completion by 2035. Its December statement retained its advice. The EU coordinated roadmap asks member states to begin by end of 2026 and transition high-risk use cases by end of 2030. Check domestic implementation and sector rules. <a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">UK milestones</a> · <a href="https://www.ncsc.gov.uk/sites/default/files/2026-12/NCSC-statement-on-recent-post-quantum-cryptography-research.pdf">UK statement</a> · <a href="https://digital-strategy.ec.europa.eu/en/policies/post-quantum-cryptography">EU roadmap</a></li>
+<li>FIPS 203 specifies ML-KEM (512, 768 and 1024). IR 8547 recommends ML-KEM-768 as the default parameter set for general use. SP 800-227 is final and covers safe KEM use. FIPS 204 specifies ML-DSA (44, 65 and 87) for signatures. FIPS 205 specifies SLH-DSA, a stateless hash-based signature family with different signature size and performance tradeoffs. Check the target protocol profile and validated module where required. <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a> · <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204</a> · <a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205</a> · <a href="https://csrc.nist.gov/pubs/sp/800/227/final">SP 800-227</a></li>
+<li>HQC was selected as a future backup KEM. Track FN-DSA and additional signature work through NIST&#39;s publications register before treating candidates as finalized or deployable. <a href="https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption">HQC selection</a> · <a href="https://csrc.nist.gov/Projects/post-quantum-cryptography/publications">NIST publications</a></li>
+<li>RFC 10024 defines X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024 for TLS 1.3 key agreement. The standard hybrid protects session key establishment when the relevant security assumptions hold. Verify authentication through a separate protocol and trust-chain assessment. RFC 9846 is the current TLS 1.3 specification. <a href="https://www.rfc-editor.org/info/rfc10024">RFC 10024</a> · <a href="https://www.rfc-editor.org/info/rfc9846">RFC 9846</a></li>
+</ul>
+<h2 id="browser-changes-since-the-announcement">Browser changes since the announcement</h2>
+<ul>
+<li>Chrome announced that it intends to distrust ECDSA P-256 CA keys on March 15, 2027. Inspect issuer and root keys in the actual chains seen by clients and coordinate replacement with the issuer or hosting provider. Chrome also encourages moving server keys away from ECDSA P-256 and enabling X25519MLKEM768. Chrome’s MTC work tracks future public-web authentication. <a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/">Chrome announcement</a></li>
+<li>Mozilla says Firefox will continue to prefer X25519MLKEM768 and plans to prefer P-384 before X25519 and P-256 when hybrid key exchange is unavailable. It reports support for private-PKI PQ TLS authentication and is working toward MTCs for the public web. <a href="https://blog.mozilla.org/en/mozilla/post-quantum-transition/">Mozilla announcement</a></li>
+<li>Cloudflare’s technical review of Anthropic’s November 30 lattice research explains why its asymptotic improvements still require impractical quantum resources at real-world parameters. The government statement additionally refers to undisclosed discoveries affecting some deployed cryptography. Treat the public papers and undisclosed findings as distinct evidence. <a href="https://blog.cloudflare.com/pq-is-still-safe/">Cloudflare research analysis</a> · <a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/">Government statement</a></li>
+</ul>
+<h2 id="additional-policy-profiles">Additional policy profiles</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Migration checkpoint</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>US federal civilian</td>
+<td>Consult OMB M-26-15 for the affected system and use case, including key establishment and digital signatures.</td>
+</tr>
+<tr>
+<td>Canadian government</td>
+<td>Plans and reporting begin in 2026, with federal high-priority systems due by end of 2031 and remaining systems by end of 2035.</td>
+</tr>
+<tr>
+<td>Australian ASD ISM</td>
+<td>Applicable procurement and development should support the specified algorithms by 2030, including ML-KEM-1024, ML-DSA-87, SHA-384/512 and AES-256.</td>
+</tr>
+<tr>
+<td>Singapore</td>
+<td>Use CSA’s risk and planning milestones. Critical Information Infrastructure owners use the specific guidance that applies to them.</td>
+</tr>
+</tbody></table>
+<p><a href="https://www.whitehouse.gov/wp-content/uploads/2026/06/m-26-15-execution-of-the-migration-to-post-quantum-cryptography.pdf">US OMB</a> · <a href="https://www.cyber.gc.ca/en/guidance/roadmap-migration-post-quantum-cryptography-government-canada-itsm40001">Canada</a> · <a href="https://www.cyber.gov.au/ism/2026-09/guidelines-for-cryptography">Australia</a> · <a href="https://www.csa.gov.sg/alerts-and-advisories/advisories/advisory-on-quantum-safe-migration-for-organisations/">Singapore</a></p>
+<p>For interoperable protocol encoding, RFC 9881 specifies ML-DSA identifiers for X.509 and RFC 9964 defines its use in JOSE and COSE. RFC 10042 documents hybrid ML-KEM key exchange for SSH. Implementation, issuance, and verifier availability remain product-specific. <a href="https://datatracker.ietf.org/doc/html/rfc9881">X.509</a> · <a href="https://datatracker.ietf.org/doc/html/rfc9964">JOSE and COSE</a> · <a href="https://datatracker.ietf.org/doc/html/rfc10042">SSH</a></p>
+
+</main>
+<footer><span>Research reviewed <time datetime="2026-12-04">2026-12-04</time></span><a href="https://raw.githubusercontent.com/matthews-wong/post-quantum-audit-mcp/main/knowledge/briefing.md">Read Markdown</a><a href="llms.txt">AI documentation index</a><a href="https://github.com/matthews-wong/post-quantum-audit-mcp/blob/main/CITATION.cff">Cite this project</a></footer>
+</body>
+</html>
