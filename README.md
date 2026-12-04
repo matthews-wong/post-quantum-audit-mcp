@@ -51,7 +51,7 @@ node src/cli.js cbom examples/crypto-bom.json
 
 The example declares ML-KEM-768 and an ECDSA signature inside a service component. The report flags ECDSA for authentication migration and records ML-KEM as a static indication. To establish what the service negotiates, add deployment observations to the audit workflow below.
 
-Use `pqc_review_cbom` with `{"path":"examples/crypto-bom.json"}` or a JSON file under the configured workspace. It accepts CycloneDX 1.6 and 1.7, visits nested components and the metadata component, and reviews up to 100 mapped algorithms per file (4 MiB maximum). Coverage counts show unsupported crypto assets and additional algorithms over the reporting limit. Certificate assets and related key material count toward unsupported coverage. [Sample CBOM](examples/crypto-bom.json) · [CycloneDX JSON reference](https://www.cyclonedx.org/docs/1.7/json/)
+Use `pqc_review_cbom` with `{"path":"examples/crypto-bom.json"}` or a JSON file under the configured workspace. It accepts CycloneDX 1.6 and 1.7, visits nested components and the metadata component, and reviews up to 100 mapped algorithms per page (4 MiB per file). To read the next page, pass the returned `page.nextCursor` as the MCP `cursor` or CLI `--cursor`. Continue until it is null. Each cursor identifies the file contents used for the first page. If the file changes, restart the review. Coverage counts show unsupported assets across the file and mapped algorithms remaining after this page. Certificate assets and related key material count toward unsupported coverage. [Sample CBOM](examples/crypto-bom.json) · [CycloneDX JSON reference](https://www.cyclonedx.org/docs/1.7/json/)
 
 ## Codex and Claude Code
 

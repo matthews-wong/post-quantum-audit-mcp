@@ -14,7 +14,7 @@ const usage = `Usage:
   pqc-helper serve [--workspace PATH] [--allow-tls]
   pqc-helper sources [QUERY] [--live-only]
   pqc-helper document SOURCE [--find PHRASE] [--start-line N]
-  pqc-helper cbom PATH [--workspace PATH]
+  pqc-helper cbom PATH [--workspace PATH] [--cursor CURSOR]
   pqc-helper search [QUERY]
   pqc-helper guide briefing|cloudflare|stack|primitives|audit
   pqc-helper scan [PATH] [--workspace PATH] [--max-files N] [--max-findings N]
@@ -29,7 +29,7 @@ const commands = {
   serve: { workspace: { type: 'string' }, 'allow-tls': { type: 'boolean' } },
   sources: { 'live-only': { type: 'boolean' } },
   document: { find: { type: 'string' }, 'start-line': { type: 'string' } },
-  cbom: { workspace: { type: 'string' } },
+  cbom: { workspace: { type: 'string' }, cursor: { type: 'string' } },
   search: {},
   guide: {},
   scan: scanFlags,
@@ -69,7 +69,7 @@ try {
         break;
       case 'cbom':
         if (!first) throw new Error('Select a workspace-relative CBOM file.');
-        print(await reviewCbom(workspace, first));
+        print(await reviewCbom(workspace, first, values.cursor));
         break;
       case 'search':
         print(search(first));

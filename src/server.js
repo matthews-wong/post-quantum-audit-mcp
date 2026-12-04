@@ -81,7 +81,7 @@ export async function serve(workspace, { allowTls = false } = {}) {
   register('pqc_sources', 'Search the publisher catalog by title, source ID, type or URL. Filter to sources with live text.', catalogInput, listSources);
   register('pqc_read_document', 'Fetch a current passage from a cataloged publisher. Locate a literal phrase and continue by line number.', documentInput, input => readDocument(input), true);
   register('pqc_review_cbom', 'Review declared algorithm components in a workspace CycloneDX 1.6 or 1.7 JSON file.', cbomInput,
-    ({ path }) => reviewCbom(workspace, path));
+    ({ path, cursor }) => reviewCbom(workspace, path, cursor));
   if (allowTls) {
     register('pqc_tls_observe', 'Verify a TLS 1.3 handshake to one explicitly selected endpoint and report its negotiated key agreement.',
       tlsInput, observeTls, true);

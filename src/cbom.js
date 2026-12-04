@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { realpath } from 'node:fs/promises';
 import { z } from 'zod';
 import { readBounded, resolveWithin } from './scan.js';
@@ -8,12 +9,23 @@ const roles = new Map(Object.entries({
   mac: 'authentication', hash: 'hashing', 'block-cipher': 'data-encryption', 'stream-cipher': 'data-encryption',
   ae: 'data-encryption', 'key-wrap': 'key-management'
 }));
-export const cbomInput = { path: z.string().min(1).max(4096) };
+const cursorSchema = z.string().regex(/^[0-9a-f]{64}:[1-9]\d{0,8}$/, 'Invalid CBOM cursor.');
+export const cbomInput = {
+  path: z.string().min(1).max(4096),
+  cursor: cursorSchema.optional().describe('Use nextCursor from the preceding page of this CBOM.')
+};
 
-export async function reviewCbom(workspace, path) {
+export async function reviewCbom(workspace, path, cursor) {
   const file = await resolveWithin(await realpath(workspace), path);
   const bytes = await readBounded(file, 4 * 1024 * 1024);
   if (!bytes) throw new Error('Select a CycloneDX JSON file of at most 4 MiB.');
+  const digest = createHash('sha256').update(bytes).digest('hex');
+  let offset = 0;
+  if (cursor !== undefined) {
+    const [expectedDigest, position] = cursorSchema.parse(cursor).split(':');
+    if (expectedDigest !== digest) throw new Error('CBOM changed since the last page. Restart with the first page.');
+    offset = Number(position);
+  }
   let bom;
   try { bom = JSON.parse(bytes.toString('utf8')); }
   catch { throw new Error('Invalid JSON in CBOM file.'); }
@@ -25,6 +37,7 @@ export async function reviewCbom(workspace, path) {
   if (bom.metadata?.component) pending.push(bom.metadata.component);
   const coverage = { components: 0, cryptoAssets: 0, unsupportedAssets: 0, overLimit: 0 };
   const assets = [];
+  let mapped = 0;
   while (pending.length) {
     const component = pending.pop();
     coverage.components++;
@@ -41,6 +54,8 @@ export async function reviewCbom(workspace, path) {
       coverage.unsupportedAssets++;
       continue;
     }
+    mapped++;
+    if (mapped <= offset) continue;
     if (assets.length >= 100) {
       coverage.overLimit++;
       continue;
@@ -49,6 +64,9 @@ export async function reviewCbom(workspace, path) {
     const id = typeof ref === 'string' && ref.length && ref.length <= 160 ? ref : 'component-' + coverage.components;
     assets.push({ id, algorithm: component.name, role, evidence: 'static' });
   }
-  return { specVersion: bom.specVersion, coverage, assessment: assets.length ? assess({ assets }) : null,
+  if (offset && offset >= mapped) throw new Error('CBOM cursor is outside the available results.');
+  const nextCursor = coverage.overLimit ? digest + ':' + (offset + assets.length) : null;
+  return { specVersion: bom.specVersion, coverage, page: { offset, returned: assets.length, total: mapped, nextCursor },
+    assessment: assets.length ? assess({ assets }) : null,
     reference: 'https://cyclonedx.org/capabilities/cbom/' };
 }
