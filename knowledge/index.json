@@ -1,0 +1,514 @@
+{
+  "reviewed": "2026-12-04",
+  "sources": [
+    {
+      "id": "joint",
+      "title": "Joint industry statement",
+      "url": "https://openai.com/index/joint-statement-post-quantum-cryptography/",
+      "published": "2026-12-02",
+      "type": "industry statement"
+    },
+    {
+      "id": "anthropic",
+      "title": "Anthropic edition of the joint statement",
+      "url": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography",
+      "published": "2026-12-02",
+      "type": "industry statement"
+    },
+    {
+      "id": "us",
+      "title": "ONCD, NSA and CISA joint statement",
+      "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/",
+      "published": "2026-12-02",
+      "type": "government statement"
+    },
+    {
+      "id": "nist-dec",
+      "title": "NIST statement on recent cryptographic research",
+      "url": "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security",
+      "published": "2026-12-03",
+      "type": "government statement"
+    },
+    {
+      "id": "uk-dec",
+      "title": "NCSC statement on recent research",
+      "url": "https://www.ncsc.gov.uk/sites/default/files/2026-12/NCSC-statement-on-recent-post-quantum-cryptography-research.pdf",
+      "published": "2026-12-01",
+      "type": "government statement"
+    },
+    {
+      "id": "ir8547",
+      "title": "NIST IR 8547 transition guidance",
+      "url": "https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf",
+      "published": "2026-10-27",
+      "type": "final guidance"
+    },
+    {
+      "id": "fips203",
+      "title": "NIST FIPS 203 ML-KEM",
+      "url": "https://csrc.nist.gov/pubs/fips/203/final",
+      "published": "2024-08-13",
+      "type": "final standard"
+    },
+    {
+      "id": "fips204",
+      "title": "NIST FIPS 204 ML-DSA",
+      "url": "https://csrc.nist.gov/pubs/fips/204/final",
+      "published": "2024-08-13",
+      "type": "final standard"
+    },
+    {
+      "id": "fips205",
+      "title": "NIST FIPS 205 SLH-DSA",
+      "url": "https://csrc.nist.gov/pubs/fips/205/final",
+      "published": "2024-08-13",
+      "type": "final standard"
+    },
+    {
+      "id": "kem",
+      "title": "NIST SP 800-227 KEM recommendations",
+      "url": "https://csrc.nist.gov/pubs/sp/800/227/final",
+      "published": "2025-09-18",
+      "type": "final guidance"
+    },
+    {
+      "id": "nist-index",
+      "title": "NIST PQC publications, exact status and errata links",
+      "url": "https://csrc.nist.gov/Projects/post-quantum-cryptography/publications",
+      "published": null,
+      "type": "publication register"
+    },
+    {
+      "id": "hqc",
+      "title": "NIST HQC selection announcement",
+      "url": "https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption",
+      "published": "2025-03-11",
+      "type": "algorithm selection"
+    },
+    {
+      "id": "tls",
+      "title": "IETF TLS 1.3 RFC 9846",
+      "url": "https://www.rfc-editor.org/info/rfc9846",
+      "published": null,
+      "type": "proposed standard"
+    },
+    {
+      "id": "hybrid",
+      "title": "IETF TLS hybrid groups RFC 10024",
+      "url": "https://www.rfc-editor.org/info/rfc10024",
+      "published": "2026-08",
+      "type": "proposed standard"
+    },
+    {
+      "id": "ssl",
+      "title": "IETF deprecates TLS 1.0 and 1.1 RFC 8996",
+      "url": "https://www.rfc-editor.org/info/rfc8996",
+      "published": "2021-03",
+      "type": "best current practice"
+    },
+    {
+      "id": "jwt",
+      "title": "IETF JWT best current practices RFC 8725",
+      "url": "https://www.rfc-editor.org/info/rfc8725",
+      "published": "2020-02",
+      "type": "best current practice"
+    },
+    {
+      "id": "argon2",
+      "title": "IETF Argon2 RFC 9106",
+      "url": "https://www.rfc-editor.org/info/rfc9106",
+      "published": "2021-09",
+      "type": "informational RFC"
+    },
+    {
+      "id": "nccoe",
+      "title": "NCCoE discovery and interoperability project",
+      "url": "https://www.nccoe.nist.gov/applied-cryptography/migration-to-pqc",
+      "published": null,
+      "type": "engineering guidance"
+    },
+    {
+      "id": "uk",
+      "title": "UK NCSC migration milestones",
+      "url": "https://www.ncsc.gov.uk/guidance/pqc-migration-timelines",
+      "published": null,
+      "type": "jurisdictional guidance"
+    },
+    {
+      "id": "eu",
+      "title": "EU coordinated migration roadmap",
+      "url": "https://digital-strategy.ec.europa.eu/en/policies/post-quantum-cryptography",
+      "published": null,
+      "type": "jurisdictional guidance"
+    },
+    {
+      "id": "cf-guide",
+      "title": "Cloudflare traffic protection guide",
+      "url": "https://developers.cloudflare.com/use-cases/solutions/protect-traffic-post-quantum-encryption/",
+      "published": "2026-12-03",
+      "type": "deployment documentation"
+    },
+    {
+      "id": "cf-products",
+      "title": "Cloudflare key agreement and signature product matrix",
+      "url": "https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-cloudflare-products/",
+      "published": null,
+      "type": "product documentation"
+    },
+    {
+      "id": "cf-origin",
+      "title": "Cloudflare origin TLS configuration and authentication",
+      "url": "https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-to-origin/",
+      "published": "2026-11-23",
+      "type": "deployment documentation"
+    },
+    {
+      "id": "cf-visibility",
+      "title": "Cloudflare TLS negotiation visibility",
+      "url": "https://blog.cloudflare.com/post-quantum-visibility/",
+      "published": null,
+      "type": "operational guidance"
+    },
+    {
+      "id": "cf-leap",
+      "title": "Cloudflare Project Quantum Leap",
+      "url": "https://blog.cloudflare.com/project-quantum-leap",
+      "published": "2026-12-03",
+      "type": "vendor roadmap"
+    },
+    {
+      "id": "cf-old",
+      "title": "Cloudflare previous roadmap",
+      "url": "https://blog.cloudflare.com/post-quantum-roadmap/",
+      "published": null,
+      "type": "superseded vendor roadmap"
+    },
+    {
+      "id": "ossl",
+      "title": "OpenSSL PQ readiness and LTS",
+      "url": "https://www.openssl-corporation.org/post-quantum.html",
+      "published": null,
+      "type": "implementation reference"
+    },
+    {
+      "id": "go",
+      "title": "Go 1.24 release notes",
+      "url": "https://go.dev/doc/go1.24",
+      "published": null,
+      "type": "release notes"
+    },
+    {
+      "id": "node",
+      "title": "Node.js crypto API and version history",
+      "url": "https://nodejs.org/api/crypto.html",
+      "published": null,
+      "type": "implementation reference"
+    },
+    {
+      "id": "java-kem",
+      "title": "OpenJDK JEP 496 ML-KEM",
+      "url": "https://openjdk.org/jeps/496",
+      "published": null,
+      "type": "implementation reference"
+    },
+    {
+      "id": "java-dsa",
+      "title": "OpenJDK JEP 497 ML-DSA",
+      "url": "https://openjdk.org/jeps/497",
+      "published": null,
+      "type": "implementation reference"
+    },
+    {
+      "id": "ssh",
+      "title": "OpenSSH post-quantum key agreement",
+      "url": "https://www.openssh.org/pq.html",
+      "published": null,
+      "type": "implementation reference"
+    },
+    {
+      "id": "aws",
+      "title": "AWS PQC service overview",
+      "url": "https://aws.amazon.com/security/post-quantum-cryptography/",
+      "published": null,
+      "type": "vendor product reference"
+    },
+    {
+      "id": "aws-kms",
+      "title": "AWS KMS ML-KEM key specs and regions",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/10/kms-ml-kem-post-quantum/",
+      "published": "2026-10-26",
+      "type": "product announcement"
+    },
+    {
+      "id": "gcp",
+      "title": "Google Cloud PQC roadmap and KMS",
+      "url": "https://cloud.google.com/blog/products/identity-security/pqc-in-plaintext-google-clouds-post-quantum-cryptography-roadmap",
+      "published": "2026-08-11",
+      "type": "vendor roadmap and product reference"
+    },
+    {
+      "id": "azure",
+      "title": "Azure Key Vault key types and algorithms",
+      "url": "https://learn.microsoft.com/en-us/azure/key-vault/keys/about-keys",
+      "published": null,
+      "type": "vendor product reference"
+    },
+    {
+      "id": "microsoft",
+      "title": "Microsoft migration guidance",
+      "url": "https://learn.microsoft.com/en-us/security/saf/foundations/post-quantum-cryptography-readiness",
+      "published": null,
+      "type": "engineering guidance"
+    },
+    {
+      "id": "omb",
+      "title": "OMB M-26-15 federal PQC implementation",
+      "url": "https://www.whitehouse.gov/wp-content/uploads/2026/06/m-26-15-execution-of-the-migration-to-post-quantum-cryptography.pdf",
+      "published": "2026-06-24",
+      "type": "federal memorandum"
+    },
+    {
+      "id": "chrome",
+      "title": "Chrome CA trust policy and MTC roadmap",
+      "url": "https://blog.google/security/keeping-https-connections-safe-in-chrome/",
+      "published": "2026-12-03",
+      "type": "browser roadmap"
+    },
+    {
+      "id": "mozilla",
+      "title": "Mozilla December PQC transition",
+      "url": "https://blog.mozilla.org/en/mozilla/post-quantum-transition/",
+      "published": "2026-12-03",
+      "type": "browser roadmap"
+    },
+    {
+      "id": "cf-discovery",
+      "title": "Cloudflare cryptographic discovery process",
+      "url": "https://blog.cloudflare.com/ai-driven-cryptography-discovery/",
+      "published": "2026-09-29",
+      "type": "engineering case study"
+    },
+    {
+      "id": "cf-research",
+      "title": "Cloudflare analysis of recent lattice research",
+      "url": "https://blog.cloudflare.com/pq-is-still-safe/",
+      "published": "2026-12-01",
+      "type": "research analysis"
+    },
+    {
+      "id": "cf-support",
+      "title": "Cloudflare compatible software by PQC function",
+      "url": "https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-support/",
+      "published": null,
+      "type": "implementation matrix"
+    },
+    {
+      "id": "java-tls",
+      "title": "Oracle JDK 27 release notes",
+      "url": "https://www.oracle.com/java/technologies/javase/27all-relnotes.html",
+      "published": null,
+      "type": "release notes"
+    },
+    {
+      "id": "canada",
+      "title": "Canada federal PQC migration roadmap",
+      "url": "https://www.cyber.gc.ca/en/guidance/roadmap-migration-post-quantum-cryptography-government-canada-itsm40001",
+      "published": null,
+      "type": "jurisdictional guidance"
+    },
+    {
+      "id": "australia",
+      "title": "Australian ASD requirements for post-quantum transition",
+      "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-cryptography",
+      "published": null,
+      "type": "jurisdictional guidance"
+    },
+    {
+      "id": "sg",
+      "title": "Singapore CSA migration advisory",
+      "url": "https://www.csa.gov.sg/alerts-and-advisories/advisories/advisory-on-quantum-safe-migration-for-organisations/",
+      "published": "2026-10-14",
+      "type": "jurisdictional guidance"
+    },
+    {
+      "id": "workers",
+      "title": "Workers opt-in ML-KEM and ML-DSA Web Crypto APIs",
+      "url": "https://blog.cloudflare.com/workers-ml-kem-ml-dsa-support/",
+      "published": "2026-10-01",
+      "type": "product announcement"
+    },
+    {
+      "id": "jose-pq",
+      "title": "RFC 9964 ML-DSA for JOSE and COSE",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9964",
+      "published": "2026-05",
+      "type": "proposed standard"
+    },
+    {
+      "id": "pki-pq",
+      "title": "RFC 9881 ML-DSA in X.509 certificates",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9881",
+      "published": "2025-10",
+      "type": "proposed standard"
+    },
+    {
+      "id": "ssh-hybrid",
+      "title": "RFC 10042 ML-KEM hybrid key exchange for SSH",
+      "url": "https://datatracker.ietf.org/doc/html/rfc10042",
+      "published": "2026-08",
+      "type": "informational RFC"
+    },
+    {
+      "id": "ike",
+      "title": "RFC 9370 multiple key exchanges in IKEv2",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9370",
+      "published": "2023-05",
+      "type": "proposed standard"
+    },
+    {
+      "id": "ike-mlkem",
+      "title": "ML-KEM extension for IKEv2",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-mlkem/",
+      "published": null,
+      "type": "IETF draft tracker"
+    },
+    {
+      "id": "cbom",
+      "title": "CycloneDX Cryptography Bill of Materials",
+      "url": "https://cyclonedx.org/capabilities/cbom/",
+      "published": null,
+      "type": "inventory format"
+    },
+    {
+      "id": "tls-hybrid-design",
+      "title": "RFC 9954 hybrid design for TLS 1.3",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9954",
+      "published": "2026-07",
+      "type": "informational RFC"
+    }
+  ],
+  "guides": [
+    {
+      "id": "briefing",
+      "title": "December developments and standards",
+      "keywords": "news joint statement AI NIST IETF FIPS HQC FN-DSA SLH-DSA ML-DSA ML-KEM standards timeline browsers Chrome Firefox Mozilla Canada Australia Singapore federal OMB P-256 WebPKI CA",
+      "sources": [
+        "joint",
+        "anthropic",
+        "us",
+        "nist-dec",
+        "uk-dec",
+        "ir8547",
+        "fips203",
+        "fips204",
+        "fips205",
+        "kem",
+        "nist-index",
+        "hqc",
+        "tls",
+        "hybrid",
+        "uk",
+        "eu",
+        "omb",
+        "chrome",
+        "mozilla",
+        "cf-research",
+        "canada",
+        "australia",
+        "sg",
+        "jose-pq",
+        "pki-pq",
+        "ssh-hybrid",
+        "tls-hybrid-design"
+      ]
+    },
+    {
+      "id": "cloudflare",
+      "title": "Cloudflare deployment and verification",
+      "keywords": "cdn edge origin tunnel IPsec Workers Gateway Zero Trust WebPKI MTC Cloudflare TLS",
+      "sources": [
+        "cf-guide",
+        "cf-products",
+        "cf-origin",
+        "cf-visibility",
+        "cf-leap",
+        "cf-old",
+        "hybrid",
+        "chrome",
+        "cf-discovery",
+        "cf-research",
+        "cf-support",
+        "workers",
+        "pki-pq",
+        "ike"
+      ]
+    },
+    {
+      "id": "stack",
+      "title": "Runtime, protocol and provider compatibility",
+      "keywords": "OpenSSL Node Java Go Python Rust .NET OpenSSH SSH nginx envoy kubernetes AWS Azure GCP KMS PKI JWT signing TLS VPN email DNSSEC dependencies Firefox browser Safari Chrome Java JSSE Python Rust dotnet",
+      "sources": [
+        "ossl",
+        "go",
+        "node",
+        "java-kem",
+        "java-dsa",
+        "ssh",
+        "aws",
+        "aws-kms",
+        "gcp",
+        "azure",
+        "microsoft",
+        "jwt",
+        "hybrid",
+        "chrome",
+        "mozilla",
+        "cf-support",
+        "java-tls",
+        "workers",
+        "jose-pq",
+        "ssh-hybrid",
+        "ike",
+        "ike-mlkem",
+        "tls-hybrid-design"
+      ]
+    },
+    {
+      "id": "primitives",
+      "title": "Cryptographic primitives and migration decisions",
+      "keywords": "RSA ECDSA ECDH X25519 Ed25519 DH AES ChaCha HMAC SHA-256 SHA-1 MD5 encryption password Argon2 bcrypt PQC TLS SSL",
+      "sources": [
+        "ir8547",
+        "ssl",
+        "fips203",
+        "fips204",
+        "fips205",
+        "kem",
+        "hybrid",
+        "argon2",
+        "jwt",
+        "jose-pq",
+        "pki-pq"
+      ]
+    },
+    {
+      "id": "audit",
+      "title": "Cryptographic inventory and rollout runbook",
+      "keywords": "inventory audit cbom migration roadmap verification retention HNDL harvest testing performance certificate supply chain rollback",
+      "sources": [
+        "ir8547",
+        "nccoe",
+        "uk",
+        "eu",
+        "cf-visibility",
+        "microsoft",
+        "kem",
+        "cf-discovery",
+        "canada",
+        "australia",
+        "sg",
+        "cbom"
+      ]
+    }
+  ]
+}

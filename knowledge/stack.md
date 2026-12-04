@@ -1,0 +1,23 @@
+# Deployment compatibility
+
+Use a maintained version for production. The release references below establish a capability floor or product status. Capture the crypto provider, image/build, operating system, configuration, and peer before deciding readiness.
+
+| Stack | Starting point | Evidence to collect |
+| --- | --- | --- |
+| OpenSSL / reverse proxy | OpenSSL 3.5 LTS supports native ML-KEM, ML-DSA and SLH-DSA and hybrid TLS. | Check runtime linkage/provider, TLS 1.3, effective groups, compatibility of larger ClientHello messages, and verified negotiation. NGINX, HAProxy and other frontends can inherit support from the TLS library they actually load. |
+| Go | Go 1.24 added X25519MLKEM768 to its default groups when CurvePreferences is nil. | Inspect custom CurvePreferences, build info and GODEBUG, then verify on the deployed binary. Replace old Kyber draft configurations. |
+| Node.js | The Node crypto API documents ML-KEM and ML-DSA with per-API version history. | Check process.versions.openssl, runtime APIs and bundling. Verify a real TLS connection since application crypto APIs and TLS configuration represent different capabilities. |
+| Java | JDK 24 JEPs 496 and 497 add ML-KEM and ML-DSA APIs. JDK 27 SunJSSE supports the three standardized TLS hybrids and defaults to X25519MLKEM768. Check release notes for backports in your vendor build. | Inspect the deployed JSSE or alternate provider and verify the negotiated TLS group and signature support in the exact JDK build. |
+| Python, Rust, .NET | Inspect the effective TLS implementation such as Python ssl's OpenSSL, Rust's rustls crypto provider, or the OS TLS provider used by .NET. | Pin the resolved dependency and binary image. Test the library/runtime configuration and the peer. |
+| OpenSSH | ML-KEM hybrid key exchange appeared in 9.9 and became preferred in 10.0. The sntrup761 hybrid appears in defaults from 9.0. | Inspect ssh -G and sshd -T configuration, and capture the negotiated KEX when connecting to an approved host. Track host and user signatures separately. |
+| AWS | CloudFront, KMS, IAM and S3 are among services with hybrid TLS. KMS offers ML-KEM key specs with regional exceptions. | Validate service endpoint, SDK, policy and region. Inspect key type and operations for stored data or signing separately from TLS to the API. |
+| Google Cloud | Google Cloud reports GA support for ML-KEM, ML-DSA and SLH-DSA in Cloud KMS. | Check exact key purpose, protection level, region and caller. Validate external and internal TLS paths independently. |
+| Microsoft / Azure | Azure Key Vault documents supported types and AES-256 HSM options. Microsoft publishes readiness guidance. | Check the exact Azure service, key API, HSM tier, region and TLS listener for supported PQ options. |
+| Kubernetes and service mesh | Trace Ingress/Gateway → service proxy → workload, and scrape egress destinations, storage and control plane connections. | Capture controller and sidecar image digest, crypto backend, parent gateway settings, cert-manager issuers and pod-to-pod negotiated TLS. |
+| Other protocols | Include databases, queues, VPN/IKE/IPsec, DNSSEC, DKIM, email transport, S/MIME and firmware. | Follow the protocol's standardization and vendor profile. Test both peers, packet/record sizes, payload constraints, long-lived trust roots and embedded-device upgrade paths. |
+
+[OpenSSL](https://www.openssl-corporation.org/post-quantum.html) · [Go](https://go.dev/doc/go1.24) · [Node](https://nodejs.org/api/crypto.html) · [JEP 496](https://openjdk.org/jeps/496) · [JEP 497](https://openjdk.org/jeps/497) · [OpenSSH](https://www.openssh.org/pq.html) · [AWS](https://aws.amazon.com/security/post-quantum-cryptography/) · [AWS KMS](https://aws.amazon.com/about-aws/whats-new/2026/10/kms-ml-kem-post-quantum/) · [Google Cloud](https://cloud.google.com/blog/products/identity-security/pqc-in-plaintext-google-clouds-post-quantum-cryptography-roadmap) · [Azure Key Vault](https://learn.microsoft.com/en-us/azure/key-vault/keys/about-keys)
+
+[Oracle JDK 27 release notes](https://www.oracle.com/java/technologies/javase/27all-relnotes.html) · [Cloudflare compatible software](https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-support/)
+
+For IKEv2, RFC 9370 specifies the multiple key exchange framework. Check the ML-KEM specification status and your two devices’ exact profile. Record IPsec authentication, IKE session key exchange, and rekeying separately. [RFC 9370](https://datatracker.ietf.org/doc/html/rfc9370) · [IETF ML-KEM in IKEv2](https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-mlkem/)

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "post-quantum": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["./src/cli.js", "serve"]
+    }
+  }
+}

@@ -1,0 +1,3 @@
+{"ClientTLSKeyExchangeGroup":"X25519MLKEM768","OriginTLSKeyExchangeGroup":"X25519"}
+{"ClientTLSKeyExchangeGroup":"X25519MLKEM768","OriginTLSKeyExchangeGroup":"X25519"}
+{"ClientTLSKeyExchangeGroup":"X25519","OriginTLSKeyExchangeGroup":""}

@@ -1,0 +1,12 @@
+{
+  "stack": ["cloudflare", "go"],
+  "expected": [
+    { "id": "visitor-to-edge", "roles": ["key-establishment", "authentication"] },
+    { "id": "edge-to-origin", "roles": ["key-establishment", "authentication"] }
+  ],
+  "assets": [
+    { "id": "visitor-to-edge", "role": "key-establishment", "algorithm": "X25519MLKEM768", "evidence": "negotiated" },
+    { "id": "edge-to-origin", "role": "key-establishment", "algorithm": "X25519", "evidence": "negotiated", "retentionYears": 10, "criticality": "high" },
+    { "id": "edge-to-origin", "role": "authentication", "algorithm": "ECDSA", "evidence": "deployed-config" }
+  ]
+}

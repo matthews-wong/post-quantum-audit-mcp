@@ -1,0 +1,3 @@
+[mcp_servers.post-quantum]
+command = "node"
+args = ["./src/cli.js", "serve"]

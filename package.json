@@ -1,0 +1,35 @@
+{
+  "name": "post-quantum-audit-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Source-backed post-quantum migration guidance and cryptographic inventory",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "pqc-helper": "./src/cli.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "node src/cli.js serve"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "ignore": "7.0.5",
+    "zod": "4.6.7"
+  },
+  "author": {
+    "name": "Matthews Wong",
+    "email": "matthewswong2610@gmail.co"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/matthews-wong/post-quantum-audit-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matthews-wong/post-quantum-audit-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/matthews-wong/post-quantum-audit-mcp/issues"
+  }
+}
