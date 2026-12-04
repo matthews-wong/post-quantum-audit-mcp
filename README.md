@@ -4,7 +4,7 @@
 
 Find cryptographic dependencies in source code and CycloneDX inventories, verify TLS 1.3 negotiation, and check migration decisions against live publisher documentation. Use the standalone CLI or connect the local Model Context Protocol server to **Codex** or **Claude Code**.
 
-The server exposes **9 tools by default**, or **10 with live TLS observation enabled**, plus 5 guide resources and 1 migration prompt. For integration, the public catalog lists each tool's input schema and required server flags. [Documentation](https://matthews-wong.github.io/post-quantum-audit-mcp/) · [Tool catalog (JSON)](https://matthews-wong.github.io/post-quantum-audit-mcp/mcp-catalog.json) · [Documentation index for AI clients](https://matthews-wong.github.io/post-quantum-audit-mcp/llms.txt)
+The server exposes **10 tools by default**, or **11 with live TLS observation enabled**, plus 5 guide resources and 1 migration prompt. For integration, the public catalog lists each tool's input schema and required server flags. [Documentation](https://matthews-wong.github.io/post-quantum-audit-mcp/) · [Tool catalog (JSON)](https://matthews-wong.github.io/post-quantum-audit-mcp/mcp-catalog.json) · [Documentation index for AI clients](https://matthews-wong.github.io/post-quantum-audit-mcp/llms.txt)
 
 [Quick start](#quick-start) · [Live documentation](#live-documentation) · [CycloneDX inventories](#cyclonedx-inventories) · [Codex and Claude Code](#codex-and-claude-code) · [Audit another project](#audit-another-project) · [References](#research-and-references)
 
@@ -41,7 +41,7 @@ node src/cli.js document cf-origin --find "Automatic key exchange"
 node src/cli.js document hybrid --find "Negotiated Groups"
 ```
 
-In an MCP client, use `pqc_sources` with `{"query":"cloudflare","liveOnly":true}`, then `pqc_read_document` with `{"source":"cf-origin","find":"Automatic key exchange"}`. Results include the source URL, retrieval time, line range and SHA-256 digest of the downloaded document. To continue reading, pass `nextLine` as `startLine` and omit the search phrase.
+In an MCP client, use `pqc_sources` with `{"query":"cloudflare","liveOnly":true}`, then `pqc_read_document` with `{"source":"cf-origin","find":"Automatic key exchange"}`. Results include the source URL, retrieval time, line range and SHA-256 digest of the downloaded document. To continue reading, pass `nextLine` as `startLine` and omit the search phrase. To keep a multi-page citation consistent, also pass the previous result’s `sha256` as `expectedSha256` (CLI `--expected-sha256`). If the publisher changes the document, the tool asks you to restart.
 
 The catalog includes 55 references. Four Cloudflare documents and ten RFCs support live passage retrieval. Each call requests the indexed publisher over HTTPS with a ten-second timeout and a 1 MiB download limit. The phrase search runs locally. Publisher outages surface as tool errors. The bundled guides and source catalog work offline. [Cloudflare origin guide](https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-to-origin/) · [RFC 10024](https://www.rfc-editor.org/info/rfc10024)
 
@@ -91,11 +91,13 @@ The Codex command creates a user-level entry anchored to the supplied workspace.
 1. **Inventory the source.** Run `node "$pqc_cli" scan --workspace "$PWD"`. Review flagged protocol settings, crypto APIs, public certificates, signature and password-hash usage, and provider indicators. Each result includes a file location, a rule and a follow-up action.
 2. **Add deployment evidence.** Use [the inventory example](examples/inventory.json) to record observed algorithms, roles, and expected evidence. `node "$pqc_cli" assess inventory.json` returns prioritized migration actions and gaps. Optional `observedAt` and `reference` fields can tie results to a timestamp and ticket or log.
 3. **Verify a TLS endpoint you manage.** Run `node "$pqc_cli" tls api.example.com`. Add `--hybrid-only` to check hybrid compatibility with OpenSSL 3.5 or later and a supported build. OpenSSL verifies the peer using its configured trust store. The result describes one TCP TLS 1.3 handshake. Use production telemetry for fallback, QUIC and other connection legs.
-4. **Review Cloudflare traffic.** Export `ClientTLSKeyExchangeGroup` and `OriginTLSKeyExchangeGroup` from Logpush and pass the JSON or NDJSON to `node "$pqc_cli" cloudflare-traffic logpush.ndjson`. Process up to 10,000 rows per batch. Use `audit --inventory inventory.json --cloudflare-log logpush.ndjson` for a combined report.
+4. **Review Cloudflare traffic.** Export `ClientTLSKeyExchangeGroup` and `OriginTLSKeyExchangeGroup` from Logpush and pass the JSON or NDJSON to `node "$pqc_cli" cloudflare-traffic logpush.ndjson`. For local files, use batches of up to 4 MiB and 10,000 rows. In an MCP client, call `pqc_cloudflare_traffic_file` with `{"path":"examples/cloudflare-logpush.ndjson"}` to get aggregate counts without sending raw request logs through the client. Use `audit --inventory inventory.json --cloudflare-log logpush.ndjson` for a combined report.
 
 The static scan examines up to 20,000 entries and 2 MiB per file by default, with up to 500 findings in the output. It reports coverage counters and skips recognized credential files, private-key PEMs, symlinks, excluded directories, and gitignored paths. Review matches in documentation, dependencies, tests and disabled options before acting. Complete a deployment audit with effective provider settings, deployed binaries, certificate chains, runtime negotiation and managed-service telemetry. [Audit runbook](knowledge/audit.md)
 
 ## MCP tools
+
+Clients can request scan progress on `pqc_scan` and `pqc_audit`. Progress reports count workspace entries visited. Cancelling either request stops traversal and releases the scan slot. Live document reads and TLS observations also honor client cancellation. Unknown top-level tool arguments return a validation error.
 
 | Tool | Purpose |
 | --- | --- |
@@ -105,7 +107,7 @@ The static scan examines up to 20,000 entries and 2 MiB per file by default, wit
 | `pqc_scan` | Inspect workspace code, configuration and public certificate files. |
 | `pqc_assess` | Evaluate role-specific observations and get migration guidance for the supplied stack. |
 | `pqc_audit` | Combine source findings, supplied runtime inventory and Cloudflare data. |
-| `pqc_cloudflare_traffic` | Summarize reported TLS key exchanges on visitor and origin connections. |
+| `pqc_cloudflare_traffic` and `pqc_cloudflare_traffic_file` | Summarize visitor and origin TLS key exchanges from supplied rows or a workspace Logpush file. |
 | `pqc_tls_observe` | Verify one user-selected TLS 1.3 endpoint. Enable by appending `--allow-tls` to the server arguments. |
 
 ## Research and references

@@ -24,7 +24,7 @@
 <h1 id="post-quantum-audit-mcp">Post-Quantum Audit MCP</h1>
 <p><img src="assets/post-quantum-cover.jpg" alt="Two illuminated optical fibers crossing a dark network circuit board"></p>
 <p>Find cryptographic dependencies in source code and CycloneDX inventories, verify TLS 1.3 negotiation, and check migration decisions against live publisher documentation. Use the standalone CLI or connect the local Model Context Protocol server to <strong>Codex</strong> or <strong>Claude Code</strong>.</p>
-<p>The server exposes <strong>9 tools by default</strong>, or <strong>10 with live TLS observation enabled</strong>, plus 5 guide resources and 1 migration prompt. For integration, the public catalog lists each tool&#39;s input schema and required server flags. <a href="https://matthews-wong.github.io/post-quantum-audit-mcp/">Documentation</a> · <a href="https://matthews-wong.github.io/post-quantum-audit-mcp/mcp-catalog.json">Tool catalog (JSON)</a> · <a href="https://matthews-wong.github.io/post-quantum-audit-mcp/llms.txt">Documentation index for AI clients</a></p>
+<p>The server exposes <strong>10 tools by default</strong>, or <strong>11 with live TLS observation enabled</strong>, plus 5 guide resources and 1 migration prompt. For integration, the public catalog lists each tool&#39;s input schema and required server flags. <a href="https://matthews-wong.github.io/post-quantum-audit-mcp/">Documentation</a> · <a href="https://matthews-wong.github.io/post-quantum-audit-mcp/mcp-catalog.json">Tool catalog (JSON)</a> · <a href="https://matthews-wong.github.io/post-quantum-audit-mcp/llms.txt">Documentation index for AI clients</a></p>
 <p><a href="#quick-start">Quick start</a> · <a href="#live-documentation">Live documentation</a> · <a href="#cyclonedx-inventories">CycloneDX inventories</a> · <a href="#codex-and-claude-code">Codex and Claude Code</a> · <a href="#audit-another-project">Audit another project</a> · <a href="#research-and-references">References</a></p>
 <h2 id="quick-start">Quick start</h2>
 <p>Install <strong>Node.js 22 or newer</strong>, then run:</p>
@@ -46,7 +46,7 @@ node src/cli.js search &quot;Cloudflare origin&quot;
 node src/cli.js document cf-origin --find &quot;Automatic key exchange&quot;
 node src/cli.js document hybrid --find &quot;Negotiated Groups&quot;
 </code></pre>
-<p>In an MCP client, use <code>pqc_sources</code> with <code>{&quot;query&quot;:&quot;cloudflare&quot;,&quot;liveOnly&quot;:true}</code>, then <code>pqc_read_document</code> with <code>{&quot;source&quot;:&quot;cf-origin&quot;,&quot;find&quot;:&quot;Automatic key exchange&quot;}</code>. Results include the source URL, retrieval time, line range and SHA-256 digest of the downloaded document. To continue reading, pass <code>nextLine</code> as <code>startLine</code> and omit the search phrase.</p>
+<p>In an MCP client, use <code>pqc_sources</code> with <code>{&quot;query&quot;:&quot;cloudflare&quot;,&quot;liveOnly&quot;:true}</code>, then <code>pqc_read_document</code> with <code>{&quot;source&quot;:&quot;cf-origin&quot;,&quot;find&quot;:&quot;Automatic key exchange&quot;}</code>. Results include the source URL, retrieval time, line range and SHA-256 digest of the downloaded document. To continue reading, pass <code>nextLine</code> as <code>startLine</code> and omit the search phrase. To keep a multi-page citation consistent, also pass the previous result’s <code>sha256</code> as <code>expectedSha256</code> (CLI <code>--expected-sha256</code>). If the publisher changes the document, the tool asks you to restart.</p>
 <p>The catalog includes 55 references. Four Cloudflare documents and ten RFCs support live passage retrieval. Each call requests the indexed publisher over HTTPS with a ten-second timeout and a 1 MiB download limit. The phrase search runs locally. Publisher outages surface as tool errors. The bundled guides and source catalog work offline. <a href="https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-to-origin/">Cloudflare origin guide</a> · <a href="https://www.rfc-editor.org/info/rfc10024">RFC 10024</a></p>
 <h2 id="cyclonedx-inventories">CycloneDX inventories</h2>
 <pre><code class="language-sh">node src/cli.js cbom examples/crypto-bom.json
@@ -91,10 +91,11 @@ claude mcp add --scope local post-quantum -- node &quot;$pqc_cli&quot; serve --w
 <li><strong>Inventory the source.</strong> Run <code>node &quot;$pqc_cli&quot; scan --workspace &quot;$PWD&quot;</code>. Review flagged protocol settings, crypto APIs, public certificates, signature and password-hash usage, and provider indicators. Each result includes a file location, a rule and a follow-up action.</li>
 <li><strong>Add deployment evidence.</strong> Use <a href="https://github.com/matthews-wong/post-quantum-audit-mcp/blob/main/examples/inventory.json">the inventory example</a> to record observed algorithms, roles, and expected evidence. <code>node &quot;$pqc_cli&quot; assess inventory.json</code> returns prioritized migration actions and gaps. Optional <code>observedAt</code> and <code>reference</code> fields can tie results to a timestamp and ticket or log.</li>
 <li><strong>Verify a TLS endpoint you manage.</strong> Run <code>node &quot;$pqc_cli&quot; tls api.example.com</code>. Add <code>--hybrid-only</code> to check hybrid compatibility with OpenSSL 3.5 or later and a supported build. OpenSSL verifies the peer using its configured trust store. The result describes one TCP TLS 1.3 handshake. Use production telemetry for fallback, QUIC and other connection legs.</li>
-<li><strong>Review Cloudflare traffic.</strong> Export <code>ClientTLSKeyExchangeGroup</code> and <code>OriginTLSKeyExchangeGroup</code> from Logpush and pass the JSON or NDJSON to <code>node &quot;$pqc_cli&quot; cloudflare-traffic logpush.ndjson</code>. Process up to 10,000 rows per batch. Use <code>audit --inventory inventory.json --cloudflare-log logpush.ndjson</code> for a combined report.</li>
+<li><strong>Review Cloudflare traffic.</strong> Export <code>ClientTLSKeyExchangeGroup</code> and <code>OriginTLSKeyExchangeGroup</code> from Logpush and pass the JSON or NDJSON to <code>node &quot;$pqc_cli&quot; cloudflare-traffic logpush.ndjson</code>. For local files, use batches of up to 4 MiB and 10,000 rows. In an MCP client, call <code>pqc_cloudflare_traffic_file</code> with <code>{&quot;path&quot;:&quot;examples/cloudflare-logpush.ndjson&quot;}</code> to get aggregate counts without sending raw request logs through the client. Use <code>audit --inventory inventory.json --cloudflare-log logpush.ndjson</code> for a combined report.</li>
 </ol>
 <p>The static scan examines up to 20,000 entries and 2 MiB per file by default, with up to 500 findings in the output. It reports coverage counters and skips recognized credential files, private-key PEMs, symlinks, excluded directories, and gitignored paths. Review matches in documentation, dependencies, tests and disabled options before acting. Complete a deployment audit with effective provider settings, deployed binaries, certificate chains, runtime negotiation and managed-service telemetry. <a href="https://matthews-wong.github.io/post-quantum-audit-mcp/audit.html">Audit runbook</a></p>
 <h2 id="mcp-tools">MCP tools</h2>
+<p>Clients can request scan progress on <code>pqc_scan</code> and <code>pqc_audit</code>. Progress reports count workspace entries visited. Cancelling either request stops traversal and releases the scan slot. Live document reads and TLS observations also honor client cancellation. Unknown top-level tool arguments return a validation error.</p>
 <table>
 <thead>
 <tr>
@@ -127,8 +128,8 @@ claude mcp add --scope local post-quantum -- node &quot;$pqc_cli&quot; serve --w
 <td>Combine source findings, supplied runtime inventory and Cloudflare data.</td>
 </tr>
 <tr>
-<td><code>pqc_cloudflare_traffic</code></td>
-<td>Summarize reported TLS key exchanges on visitor and origin connections.</td>
+<td><code>pqc_cloudflare_traffic</code> and <code>pqc_cloudflare_traffic_file</code></td>
+<td>Summarize visitor and origin TLS key exchanges from supplied rows or a workspace Logpush file.</td>
 </tr>
 <tr>
 <td><code>pqc_tls_observe</code></td>

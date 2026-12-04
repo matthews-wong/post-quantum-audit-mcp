@@ -5,6 +5,7 @@ import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'node:tls';
+import { createServer as createTcpServer } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -110,7 +111,7 @@ test('CLI and MCP transport work from a separate working directory', async t => 
   t.after(() => client.close());
   await client.connect(transport);
   assert.deepEqual((await client.listTools()).tools.map(tool => tool.name),
-    ['pqc_search', 'pqc_read_guide', 'pqc_scan', 'pqc_audit', 'pqc_assess', 'pqc_cloudflare_traffic', 'pqc_sources', 'pqc_read_document', 'pqc_review_cbom']);
+    ['pqc_search', 'pqc_read_guide', 'pqc_scan', 'pqc_audit', 'pqc_assess', 'pqc_cloudflare_traffic', 'pqc_cloudflare_traffic_file', 'pqc_sources', 'pqc_read_document', 'pqc_review_cbom']);
   assert.equal((await client.listResources()).resources.length, 5);
   assert.match((await client.readResource({ uri: 'pqc://knowledge/cloudflare' })).contents[0].text, /Origin authentication/);
   const catalog = await client.callTool({ name: 'pqc_sources', arguments: { query: 'cloudflare', liveOnly: true } });
@@ -191,4 +192,83 @@ test('Cloudflare log summary preserves per-leg coverage and counts across unknow
   assert.equal(report.origin.missing, 1);
   assert.equal(report.origin.classical, 1);
   assert.equal(report.origin.hybridShareOfReportedGroups, 0.5);
+});
+
+test('workspace Logpush tool matches inline and CLI results and recovers from invalid files and arguments', async t => {
+  const root = await scratch(t);
+  const client = new Client({ name: 'log-file-test', version: '1' });
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [cli, 'serve', '--workspace', root] }));
+  t.after(() => client.close());
+  const call = args => client.callTool({ name: 'pqc_cloudflare_traffic_file', arguments: args });
+  const rows = [
+    { ClientTLSKeyExchangeGroup: 'X25519MLKEM768', OriginTLSKeyExchangeGroup: 'X25519', ClientRequestURI: '/private-request' },
+    { ClientTLSKeyExchangeGroup: null }
+  ];
+  const expected = (await client.callTool({ name: 'pqc_cloudflare_traffic', arguments: { rows } })).structuredContent;
+  for (const text of [JSON.stringify(rows), '\n' + rows.map(row => JSON.stringify(row)).join('\r\n\n')]) {
+    await writeFile(join(root, 'log.json'), text);
+    const result = await call({ path: 'log.json' });
+    assert.deepEqual(result.structuredContent, expected);
+    assert.ok(!JSON.stringify(result).includes('private-request'));
+    assert.deepEqual(JSON.parse(execFileSync(process.execPath, [cli, 'cloudflare-traffic', 'log.json'], { cwd: root })), expected);
+  }
+  await symlink(join(root, 'log.json'), join(root, 'link'));
+  for (const path of ['link', '../outside', 'absent']) assert.equal((await call({ path })).isError, true);
+  for (const [text, message] of [
+    ['{}\n\nprivate-request', /NDJSON at line 3/], ['[{}', /Invalid JSON array/],
+    ['[false]', /record 1/], ['[]', /1 and 10,000/], ['{}\n'.repeat(10001), /10,000/],
+    [' '.repeat(4 * 1024 * 1024 + 1), /4 MiB/]
+  ]) {
+    await writeFile(join(root, 'log.json'), text);
+    const error = await call({ path: 'log.json' });
+    assert.equal(error.isError, true);
+    assert.match(error.content[0].text, message);
+    assert.ok(!error.content[0].text.includes('private-request'));
+  }
+  const bad = await client.callTool({ name: 'pqc_scan', arguments: { pth: 'log.json' } });
+  assert.equal(bad.isError, true);
+  assert.match(bad.content[0].text, /pth/);
+  assert.equal((await client.callTool({ name: 'pqc_scan', arguments: { maxFiles: 1 } })).structuredContent.coverage.entriesVisited, 1);
+});
+
+test('a client can cancel an audit at a progress notification and run a new scan', async t => {
+  const root = await scratch(t);
+  for (let batch = 0; batch < 10; batch++) {
+    await Promise.all(Array.from({ length: 64 }, (_, i) => writeFile(join(root, (batch * 64 + i) + '.txt'), 'fixture')));
+  }
+  const client = new Client({ name: 'scan-cancel-test', version: '1' });
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [cli, 'serve', '--workspace', root] }));
+  t.after(() => client.close());
+  const controller = new AbortController();
+  const progress = [];
+  const audit = client.callTool({ name: 'pqc_audit', arguments: {} }, undefined, {
+    signal: controller.signal, onprogress: update => {
+      progress.push(update.progress);
+      if (update.progress >= 256) controller.abort();
+    }
+  });
+  await assert.rejects(audit);
+  assert.deepEqual(progress, [0, 256]);
+  const result = await client.callTool({ name: 'pqc_scan', arguments: { path: '0.txt' } });
+  assert.equal(result.structuredContent.coverage.filesScanned, 1);
+});
+
+test('cancelling a TLS observation closes the pending handshake', { timeout: 5000 }, async t => {
+  try { execFileSync('openssl', ['version'], { stdio: 'ignore' }); }
+  catch { return t.skip('Handshake cancellation needs OpenSSL.'); }
+  const server = createTcpServer();
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => server.close());
+  const connected = once(server, 'connection');
+  const controller = new AbortController();
+  const observed = observeTls({ host: '127.0.0.1', port: server.address().port }, controller.signal);
+  const rejected = assert.rejects(observed, { name: 'AbortError' });
+  const [socket] = await connected;
+  t.after(() => socket.destroy());
+  const closed = once(socket, 'close');
+  socket.resume();
+  controller.abort();
+  await rejected;
+  await closed;
 });

@@ -1,19 +1,19 @@
 #!/usr/bin/env node
 import { listSources, readDocument } from './documents.js';
 import { reviewCbom } from './cbom.js';
-import { readFile } from 'node:fs/promises';
+import { readFile, realpath } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { guide, search } from './knowledge.js';
 import { scanWorkspace } from './scan.js';
 import { assess } from './assess.js';
 import { observeTls } from './tls.js';
-import { summarizeCloudflare } from './cloudflare.js';
+import { readTrafficFile, summarizeCloudflare } from './cloudflare.js';
 import { auditSchema, auditWorkspace, scanSchema, serve } from './server.js';
 
 const usage = `Usage:
   pqc-helper serve [--workspace PATH] [--allow-tls]
   pqc-helper sources [QUERY] [--live-only]
-  pqc-helper document SOURCE [--find PHRASE] [--start-line N]
+  pqc-helper document SOURCE [--find PHRASE] [--start-line N] [--expected-sha256 HEX]
   pqc-helper cbom PATH [--workspace PATH] [--cursor CURSOR]
   pqc-helper search [QUERY]
   pqc-helper guide briefing|cloudflare|stack|primitives|audit
@@ -28,7 +28,7 @@ const scanFlags = { workspace: { type: 'string' }, 'max-files': { type: 'string'
 const commands = {
   serve: { workspace: { type: 'string' }, 'allow-tls': { type: 'boolean' } },
   sources: { 'live-only': { type: 'boolean' } },
-  document: { find: { type: 'string' }, 'start-line': { type: 'string' } },
+  document: { find: { type: 'string' }, 'start-line': { type: 'string' }, 'expected-sha256': { type: 'string' } },
   cbom: { workspace: { type: 'string' }, cursor: { type: 'string' } },
   search: {},
   guide: {},
@@ -40,11 +40,6 @@ const commands = {
 };
 const print = data => process.stdout.write(JSON.stringify(data, null, 2) + '\n');
 const optionalNumber = value => value === undefined ? undefined : Number(value);
-async function readTraffic(file) {
-  const content = (await readFile(file, 'utf8')).trim();
-  return content.startsWith('[') ? JSON.parse(content)
-    : content.split(/\r?\n/).filter(line => line.trim()).map(line => JSON.parse(line));
-}
 const [command, ...args] = process.argv.slice(2);
 
 try {
@@ -65,7 +60,7 @@ try {
         print(listSources({ query: first, liveOnly: values['live-only'] }));
         break;
       case 'document':
-        print(await readDocument({ source: first, find: values.find, startLine: optionalNumber(values['start-line']) }));
+        print(await readDocument({ source: first, find: values.find, startLine: optionalNumber(values['start-line']), expectedSha256: values['expected-sha256'] }));
         break;
       case 'cbom':
         if (!first) throw new Error('Select a workspace-relative CBOM file.');
@@ -84,7 +79,7 @@ try {
         print(await auditWorkspace(workspace, auditSchema.parse({
           ...scope,
           inventory: values.inventory ? JSON.parse(await readFile(values.inventory, 'utf8')) : undefined,
-          cloudflareRows: values['cloudflare-log'] ? await readTraffic(values['cloudflare-log']) : undefined
+          cloudflareRows: values['cloudflare-log'] ? await readTrafficFile(await realpath(values['cloudflare-log'])) : undefined
         })));
         break;
       case 'assess':
@@ -93,7 +88,7 @@ try {
         break;
       case 'cloudflare-traffic':
         if (!first) throw new Error('Provide a Cloudflare JSON or NDJSON export.');
-        print(summarizeCloudflare({ rows: await readTraffic(first) }));
+        print(summarizeCloudflare({ rows: await readTrafficFile(await realpath(first)) }));
         break;
       case 'tls':
         print(await observeTls({ host: first, port: optionalNumber(values.port), hybridOnly: values['hybrid-only'] }));

@@ -11,7 +11,7 @@ export const tlsInput = {
 const hybrid = /^(?:X25519MLKEM768|SecP256r1MLKEM768|SecP384r1MLKEM1024)$/i;
 const classical = /^(?:X25519|X448|P-(?:256|384|521)|secp(?:256|384|521)r1|prime256v1|ffdhe\d+)$/i;
 
-export async function observeTls(options) {
+export async function observeTls(options, signal) {
   const { host, port, hybridOnly } = z.object(tlsInput).parse(options);
   const ip = isIP(host);
   if (!ip && !/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(host)) {
@@ -23,7 +23,7 @@ export async function observeTls(options) {
     ...(ip ? ['-verify_ip', host] : ['-servername', host, '-verify_hostname', host]),
     ...(hybridOnly ? ['-groups', 'X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024'] : [])
   ];
-  const { code, output } = await openssl(args);
+  const { code, output } = await openssl(args, signal);
   const protocol = /Protocol version:\s*([^\s\r\n]+)/i.exec(output)?.[1] ?? null;
   const group = /(?:Negotiated TLS1\.3 group|Negotiated group|Peer Temp Key|Server Temp Key):\s*(?:ECDH,\s*)?([\w-]+)/i.exec(output)?.[1] ?? null;
   const verification = code === 0 && /Verification:\s*OK\b/i.test(output);
@@ -45,16 +45,19 @@ export async function observeTls(options) {
   };
 }
 
-function openssl(args) {
+function openssl(args, signal) {
+  signal?.throwIfAborted();
   return new Promise((resolve, reject) => {
-    const child = spawn('openssl', args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn('openssl', args, { stdio: ['ignore', 'pipe', 'pipe'], signal, killSignal: 'SIGKILL' });
     const timeout = setTimeout(() => {
       child.kill('SIGKILL');
       reject(new Error('OpenSSL handshake exceeded 8 seconds.'));
     }, 8000);
     let output = '';
+    let bytes = 0;
     const collect = chunk => {
-      if (output.length > 65536) {
+      bytes += chunk.length;
+      if (bytes > 65536) {
         child.kill('SIGKILL');
         reject(new Error('OpenSSL handshake output exceeded the limit.'));
         return;
@@ -63,9 +66,9 @@ function openssl(args) {
     };
     child.stdout.on('data', collect);
     child.stderr.on('data', collect);
-    child.once('error', () => {
+    child.once('error', error => {
       clearTimeout(timeout);
-      reject(new Error('OpenSSL executable is required on PATH.'));
+      reject(error.code === 'ENOENT' ? new Error('OpenSSL executable is required on PATH.') : error);
     });
     child.once('close', code => {
       clearTimeout(timeout);

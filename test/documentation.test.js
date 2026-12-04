@@ -69,3 +69,16 @@ test('CLI and MCP paginate the same CBOM and reject a cursor after a change', as
   assert.equal(stale.isError, true);
   assert.match(stale.content[0].text, /changed/);
 });
+
+test('document continuation can require identical publisher bytes and honor cancellation', async () => {
+  const request = async () => new Response('a\nb\nc');
+  const first = await readDocument({ source: 'hybrid' }, request);
+  const next = { source: 'hybrid', startLine: 2, expectedSha256: first.sha256 };
+  assert.equal((await readDocument(next, request)).passage, 'b\nc');
+  await assert.rejects(readDocument(next, async () => new Response('a\nc')), /changed/);
+  const controller = new AbortController();
+  await assert.rejects(readDocument(next, async (_url, { signal }) => {
+    controller.abort();
+    signal.throwIfAborted();
+  }, controller.signal), { name: 'AbortError' });
+});

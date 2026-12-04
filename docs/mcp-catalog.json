@@ -1,6 +1,6 @@
 {
   "name": "post-quantum-audit-mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "repository": "https://github.com/matthews-wong/post-quantum-audit-mcp",
   "documentation": "https://matthews-wong.github.io/post-quantum-audit-mcp/",
   "transport": "stdio",
@@ -22,7 +22,8 @@
             "maxLength": 500
           }
         },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
       },
       "annotations": {
         "readOnlyHint": true,
@@ -55,7 +56,8 @@
         "required": [
           "topic"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
       },
       "annotations": {
         "readOnlyHint": true,
@@ -92,7 +94,8 @@
             "maximum": 1000
           }
         },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
       },
       "annotations": {
         "readOnlyHint": true,
@@ -298,7 +301,8 @@
             }
           }
         },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
       },
       "annotations": {
         "readOnlyHint": true,
@@ -447,7 +451,8 @@
         "required": [
           "assets"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
       },
       "annotations": {
         "readOnlyHint": true,
@@ -504,7 +509,38 @@
         "required": [
           "rows"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "requiredFlags": []
+    },
+    {
+      "name": "pqc_cloudflare_traffic_file",
+      "description": "Summarize a workspace Cloudflare Logpush JSON array or NDJSON file locally. Accepts up to 4 MiB and 10,000 requests.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "description": "Path to a log file inside the configured workspace."
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
       },
       "annotations": {
         "readOnlyHint": true,
@@ -533,7 +569,8 @@
             "type": "boolean"
           }
         },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
       },
       "annotations": {
         "readOnlyHint": true,
@@ -576,6 +613,11 @@
             "type": "string",
             "maxLength": 160
           },
+          "expectedSha256": {
+            "description": "Digest from the preceding passage. Rejects a changed publisher document.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
           "startLine": {
             "default": 1,
             "type": "integer",
@@ -586,7 +628,8 @@
         "required": [
           "source"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
       },
       "annotations": {
         "readOnlyHint": true,
@@ -619,7 +662,8 @@
         "required": [
           "path"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
       },
       "annotations": {
         "readOnlyHint": true,
@@ -657,7 +701,8 @@
         "required": [
           "host"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
       },
       "annotations": {
         "readOnlyHint": true,

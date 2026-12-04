@@ -43,7 +43,9 @@ export async function readBounded(filename, cap) {
   }
 }
 
-export async function scanWorkspace(workspace, options = {}) {
+export async function scanWorkspace(workspace, options = {}, { signal, onProgress } = {}) {
+  signal?.throwIfAborted();
+  await onProgress?.(0);
   const root = await realpath(workspace);
   const target = await resolveWithin(root, options.path ?? '.');
   const maxFiles = options.maxFiles ?? 20000;
@@ -176,11 +178,13 @@ export async function scanWorkspace(workspace, options = {}) {
       return;
     }
     for await (const entry of handle) {
+      signal?.throwIfAborted();
       if (coverage.entriesVisited >= maxFiles || coverage.bytesScanned >= 128 * 1024 * 1024) {
         coverage.traversalLimitReached = true;
         return;
       }
       coverage.entriesVisited++;
+      if (onProgress && coverage.entriesVisited % 256 === 0) await onProgress(coverage.entriesVisited);
       const filename = path.join(directory, entry.name);
       const relative = relativePath(filename);
       if (entry.isSymbolicLink()) {
@@ -226,6 +230,7 @@ export async function scanWorkspace(workspace, options = {}) {
   } else {
     coverage.unsupported++;
   }
+  signal?.throwIfAborted();
   for (const priority of ['high', 'medium', 'info']) {
     findings.push(...buckets[priority].slice(0, maxFindings - findings.length));
   }
