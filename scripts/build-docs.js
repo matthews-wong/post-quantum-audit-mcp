@@ -132,7 +132,7 @@ outputs.set('llms.txt', `# ${project}
 
 > ${description}
 
-Install from the Git repository with Node.js 22 or newer. MCP clients launch a local stdio process. The default server exposes ${defaults.tools.length} tools, ${defaults.resources.length} resources and ${defaults.prompts.length} prompt. Starting it with --allow-tls exposes ${expanded.tools.length} tools in total.
+Run the Git checkout with Node.js 22 or newer, or build the local Docker image with Docker Compose. MCP clients launch a local stdio process. The default server exposes ${defaults.tools.length} tools, ${defaults.resources.length} resources and ${defaults.prompts.length} prompt. Starting it with --allow-tls exposes ${expanded.tools.length} tools in total.
 
 ## Start here
 

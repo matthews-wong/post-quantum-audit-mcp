@@ -25,7 +25,7 @@
 <p><img src="assets/post-quantum-cover.jpg" alt="Two illuminated optical fibers crossing a dark network circuit board"></p>
 <p>Find cryptographic dependencies in source code and CycloneDX inventories, verify TLS 1.3 negotiation, and check migration decisions against live publisher documentation. Use the standalone CLI or connect the local Model Context Protocol server to <strong>Codex</strong> or <strong>Claude Code</strong>.</p>
 <p>The server exposes <strong>10 tools by default</strong>, or <strong>11 with live TLS observation enabled</strong>, plus 5 guide resources and 1 migration prompt. For integration, the public catalog lists each tool&#39;s input schema and required server flags. <a href="https://matthews-wong.github.io/post-quantum-audit-mcp/">Documentation</a> · <a href="https://matthews-wong.github.io/post-quantum-audit-mcp/mcp-catalog.json">Tool catalog (JSON)</a> · <a href="https://matthews-wong.github.io/post-quantum-audit-mcp/llms.txt">Documentation index for AI clients</a></p>
-<p><a href="#quick-start">Quick start</a> · <a href="#live-documentation">Live documentation</a> · <a href="#cyclonedx-inventories">CycloneDX inventories</a> · <a href="#codex-and-claude-code">Codex and Claude Code</a> · <a href="#audit-another-project">Audit another project</a> · <a href="#research-and-references">References</a></p>
+<p><a href="#quick-start">Quick start</a> · <a href="#run-locally-with-docker">Docker</a> · <a href="#live-documentation">Live documentation</a> · <a href="#cyclonedx-inventories">CycloneDX inventories</a> · <a href="#codex-and-claude-code">Codex and Claude Code</a> · <a href="#audit-another-project">Audit another project</a> · <a href="#research-and-references">References</a></p>
 <h2 id="quick-start">Quick start</h2>
 <p>Install <strong>Node.js 22 or newer</strong>, then run:</p>
 <pre><code class="language-sh">git clone https://github.com/matthews-wong/post-quantum-audit-mcp.git
@@ -40,6 +40,29 @@ node src/cli.js search &quot;Cloudflare origin&quot;
 </code></pre>
 <p><img src="assets/audit-example.png" alt="Rendered sample audit output showing hybrid key exchange at the edge, classical key exchange at the origin, and authentication evidence gaps"></p>
 <p>The demo shows why migration reports should track each connection and cryptographic role. A visitor can negotiate <code>X25519MLKEM768</code> at the edge while the origin uses classical <code>X25519</code>. Both connections still need independent authentication evidence. <a href="https://www.rfc-editor.org/info/rfc10024">IETF hybrid TLS specification</a> · <a href="https://developers.cloudflare.com/use-cases/solutions/protect-traffic-post-quantum-encryption/">Cloudflare traffic guide</a></p>
+<h2 id="run-locally-with-docker">Run locally with Docker</h2>
+<p>With Docker and the Compose plugin installed, clone this repository and run these commands from its root. The image includes Node.js, the production dependencies, OpenSSL and CA certificates.</p>
+<pre><code class="language-sh">docker compose build mcp
+docker compose run --rm -T mcp cbom examples/crypto-bom.json
+</code></pre>
+<p>The second command reviews the sample CBOM. Compose mounts the checkout read-only at <code>/workspace</code>. To select another project, set <code>PQC_WORKSPACE</code> to its absolute path. Use paths relative to that directory in tool calls.</p>
+<pre><code class="language-sh">PQC_WORKSPACE=&quot;/absolute/path/to/project&quot; docker compose run --rm -T mcp scan
+</code></pre>
+<p><strong>Connect an MCP client.</strong> The client starts one container per session and exchanges messages over standard input and output. After building the image, run one of these commands from the project you want to audit. The shell captures the current directory during registration. Use a distinct server name if you also have the native server configured.</p>
+<pre><code class="language-sh">codex mcp add post-quantum-docker -- docker run --rm -i --read-only \
+  --mount &quot;type=bind,source=$PWD,target=/workspace,readonly&quot; post-quantum-audit-mcp:local
+</code></pre>
+<pre><code class="language-sh">claude mcp add --scope local post-quantum-docker -- docker run --rm -i --read-only \
+  --mount &quot;type=bind,source=$PWD,target=/workspace,readonly&quot; post-quantum-audit-mcp:local
+</code></pre>
+<p>To use Compose as the client launcher, set the command to <code>docker</code>, use the arguments below, and set <code>PQC_WORKSPACE</code> in the server environment. Replace the Compose path with the absolute path to this checkout.</p>
+<pre><code class="language-json">{
+  &quot;command&quot;: &quot;docker&quot;,
+  &quot;args&quot;: [&quot;compose&quot;, &quot;-f&quot;, &quot;/absolute/path/to/post-quantum-audit-mcp/compose.yaml&quot;, &quot;run&quot;, &quot;--rm&quot;, &quot;-T&quot;, &quot;mcp&quot;],
+  &quot;env&quot;: { &quot;PQC_WORKSPACE&quot;: &quot;/absolute/path/to/project&quot; }
+}
+</code></pre>
+<p>Keep stdin attached and the TTY disabled for MCP. To enable the optional TLS observation tool, append <code>serve --allow-tls</code> after the image or service name. Live documents and TLS observations use the container’s network. The process runs as the image’s <code>node</code> user, which needs read and directory traversal access to the mounted files. If you use Docker without Compose, build the same image with <code>docker build -t post-quantum-audit-mcp:local .</code>. <a href="https://docs.docker.com/reference/cli/docker/compose/run/">Docker Compose run</a> · <a href="https://docs.docker.com/engine/storage/bind-mounts/">Docker bind mounts</a></p>
 <h2 id="live-documentation">Live documentation</h2>
 <p>Start with a question such as “How does Cloudflare select a hybrid key exchange for my origin?” Search the local catalog, then fetch the relevant passage directly from the publisher.</p>
 <pre><code class="language-sh">node src/cli.js sources cloudflare --live-only

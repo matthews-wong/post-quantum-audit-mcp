@@ -1,6 +1,6 @@
 # Working on Post-Quantum Audit MCP
 
-Install Node.js 22 or newer and run `npm ci` in the repository root. Run `npm test` for the CLI and MCP integration tests. Run `npm run eval:agent` for deterministic agent workflow scenarios. For a local smoke test, run `node src/cli.js cbom examples/crypto-bom.json`.
+Install Node.js 22 or newer and run `npm ci` in the repository root. Run `npm test` for the CLI and MCP integration tests. Run `npm run eval:agent` for deterministic agent workflow scenarios. For container changes, run `npm run test:docker` with a local Docker engine and Compose to build the image and check the MCP handshake and workspace mount. For a local smoke test, run `node src/cli.js cbom examples/crypto-bom.json`.
 
 - `src/cli.js` is the CLI entry point. `src/server.js` registers MCP tools, resources and prompts. Both adapters call operations from `createCore` in `src/core.js`. Add shared validation, capability policy and execution there. Keep MCP SDK types in the adapter.
 - `knowledge/index.json` stores primary sources, the research review date and guide IDs. Each guide has a matching Markdown file. Cite the publisher when changing a technical claim. Distinguish a static declaration, an observed negotiation and a vendor roadmap.

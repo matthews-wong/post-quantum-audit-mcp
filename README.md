@@ -6,7 +6,7 @@ Find cryptographic dependencies in source code and CycloneDX inventories, verify
 
 The server exposes **10 tools by default**, or **11 with live TLS observation enabled**, plus 5 guide resources and 1 migration prompt. For integration, the public catalog lists each tool's input schema and required server flags. [Documentation](https://matthews-wong.github.io/post-quantum-audit-mcp/) · [Tool catalog (JSON)](https://matthews-wong.github.io/post-quantum-audit-mcp/mcp-catalog.json) · [Documentation index for AI clients](https://matthews-wong.github.io/post-quantum-audit-mcp/llms.txt)
 
-[Quick start](#quick-start) · [Live documentation](#live-documentation) · [CycloneDX inventories](#cyclonedx-inventories) · [Codex and Claude Code](#codex-and-claude-code) · [Audit another project](#audit-another-project) · [References](#research-and-references)
+[Quick start](#quick-start) · [Docker](#run-locally-with-docker) · [Live documentation](#live-documentation) · [CycloneDX inventories](#cyclonedx-inventories) · [Codex and Claude Code](#codex-and-claude-code) · [Audit another project](#audit-another-project) · [References](#research-and-references)
 
 ## Quick start
 
@@ -30,6 +30,45 @@ node src/cli.js audit --inventory examples/inventory.json \
 ![Rendered sample audit output showing hybrid key exchange at the edge, classical key exchange at the origin, and authentication evidence gaps](docs/assets/audit-example.png)
 
 The demo shows why migration reports should track each connection and cryptographic role. A visitor can negotiate `X25519MLKEM768` at the edge while the origin uses classical `X25519`. Both connections still need independent authentication evidence. [IETF hybrid TLS specification](https://www.rfc-editor.org/info/rfc10024) · [Cloudflare traffic guide](https://developers.cloudflare.com/use-cases/solutions/protect-traffic-post-quantum-encryption/)
+
+## Run locally with Docker
+
+With Docker and the Compose plugin installed, clone this repository and run these commands from its root. The image includes Node.js, the production dependencies, OpenSSL and CA certificates.
+
+```sh
+docker compose build mcp
+docker compose run --rm -T mcp cbom examples/crypto-bom.json
+```
+
+The second command reviews the sample CBOM. Compose mounts the checkout read-only at `/workspace`. To select another project, set `PQC_WORKSPACE` to its absolute path. Use paths relative to that directory in tool calls.
+
+```sh
+PQC_WORKSPACE="/absolute/path/to/project" docker compose run --rm -T mcp scan
+```
+
+**Connect an MCP client.** The client starts one container per session and exchanges messages over standard input and output. After building the image, run one of these commands from the project you want to audit. The shell captures the current directory during registration. Use a distinct server name if you also have the native server configured.
+
+```sh
+codex mcp add post-quantum-docker -- docker run --rm -i --read-only \
+  --mount "type=bind,source=$PWD,target=/workspace,readonly" post-quantum-audit-mcp:local
+```
+
+```sh
+claude mcp add --scope local post-quantum-docker -- docker run --rm -i --read-only \
+  --mount "type=bind,source=$PWD,target=/workspace,readonly" post-quantum-audit-mcp:local
+```
+
+To use Compose as the client launcher, set the command to `docker`, use the arguments below, and set `PQC_WORKSPACE` in the server environment. Replace the Compose path with the absolute path to this checkout.
+
+```json
+{
+  "command": "docker",
+  "args": ["compose", "-f", "/absolute/path/to/post-quantum-audit-mcp/compose.yaml", "run", "--rm", "-T", "mcp"],
+  "env": { "PQC_WORKSPACE": "/absolute/path/to/project" }
+}
+```
+
+Keep stdin attached and the TTY disabled for MCP. To enable the optional TLS observation tool, append `serve --allow-tls` after the image or service name. Live documents and TLS observations use the container’s network. The process runs as the image’s `node` user, which needs read and directory traversal access to the mounted files. If you use Docker without Compose, build the same image with `docker build -t post-quantum-audit-mcp:local .`. [Docker Compose run](https://docs.docker.com/reference/cli/docker/compose/run/) · [Docker bind mounts](https://docs.docker.com/engine/storage/bind-mounts/)
 
 ## Live documentation
 

@@ -1,0 +1,15 @@
+services:
+  mcp:
+    build: .
+    image: post-quantum-audit-mcp:local
+    pull_policy: never
+    stdin_open: true
+    tty: false
+    read_only: true
+    volumes:
+      - type: bind
+        source: ${PQC_WORKSPACE:-.}
+        target: /workspace
+        read_only: true
+        bind:
+          create_host_path: false
